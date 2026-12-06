@@ -53,8 +53,8 @@ Skopiuj katalog `custom_components/sunex_nexus/` do `/config/custom_components/s
 
 ## Encje / Entities
 
-- **Czujniki (Sensors):** Powrót CO, Zasilanie CO, ΔT CO, Temperatura zewnętrzna, CWU, Tłoczenie sprężarki, Ssanie, Parownik, Zadana pogodowa CO, Ciśnienie tłoczenia, Ciśnienie ssania, Moc sprężarki (`kW`), Napięcie silnika (`V`), Prąd sprężarki (`A`), Wydajność sprężarki (`%`), Prędkość sprężarki (`Hz`), Wentylator 1 (`rpm`), Wentylator 2 (`rpm`), Pompa obiegowa PWM (`%`), Tryb pracy.
+- **Czujniki (Sensors):** Powrót CO, Zasilanie CO, ΔT CO, Temperatura zewnętrzna, CWU, Tłoczenie sprężarki, Ssanie, Parownik, Zadana pogodowa CO, Ciśnienie tłoczenia, Ciśnienie ssania, Moc sprężarki (`kW`), Napięcie silnika (`V`), Prąd sprężarki (`A`), Wydajność sprężarki (`%`), Prędkość sprężarki (`Hz`), Wentylator 1 (`rpm`), Wentylator 2 (`rpm`), Pompa obiegowa PWM (`%`).
 - **Czujniki binarne (Binary Sensors):** Praca sprężarki, Zawór 3D: CO, Grzałka karteru, Przepływ wody, Połączenie EW11 *(diagnostyka)*.
-- **Sterowanie (Controls):** Przełącznik Pompa ciepła (`Coil 40`), Przełącznik Sterylizacja CWU (`Coil 109`), Termostat CWU (`35–55 °C`, `H[3]`).
+- **Sterowanie (Controls):** Przełącznik Pompa ciepła (`Coil 40`), Wybór Tryb pracy (`0`–`4`, `H[0]`), Przełącznik Sterylizacja CWU (`Coil 109`), Termostat CWU (`35–55 °C`, `H[3]`).
 - **Konfiguracja (Config Numbers):** 4 punkty krzywej pogodowej CO (`-15 / -5 / +7 / +18 °C`), 4 punkty krzywej CWU (`0 / +10 / +20 / +30 °C`) oraz Limit maks. CO (`H[1]`).
 - **Diagnostyka (Diagnostics):** Otwarcie EEV 1/2 (kroki), Wiek danych (`s`), Odebrane ramki.

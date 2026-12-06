@@ -14,6 +14,8 @@ cards:
         entities:
           - entity: switch.sunex_nexus_split_evi_14_pompa_ciepla
             name: Pompa ciepła
+          - entity: select.sunex_nexus_split_evi_14_tryb_pracy
+            name: Tryb pracy
           - entity: switch.sunex_nexus_split_evi_14_sterylizacja_cwu
             name: Sterylizacja CWU
       - type: thermostat
@@ -25,8 +27,6 @@ cards:
     title: Podgląd parametrów
     state_color: true
     entities:
-      - entity: sensor.sunex_nexus_split_evi_14_tryb_pracy
-        name: Tryb pracy
       - entity: binary_sensor.sunex_nexus_split_evi_14_praca_sprezarki
         name: Praca sprężarki
       - entity: binary_sensor.sunex_nexus_split_evi_14_zawor_3d_co

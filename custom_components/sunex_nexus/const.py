@@ -14,8 +14,14 @@ PLATFORMS: list[Platform] = [
     Platform.SWITCH,
     Platform.CLIMATE,
     Platform.NUMBER,
+    Platform.SELECT,
 ]
 
 MODE_MAP: dict[int, str] = {
+    0: "Chłodzenie",
+    1: "Grzanie",
+    2: "CWU",
+    3: "CWU + Chłodzenie",
     4: "CWU + Grzanie",
 }
+MODE_REVERSE_MAP: dict[str, int] = {v: k for k, v in MODE_MAP.items()}

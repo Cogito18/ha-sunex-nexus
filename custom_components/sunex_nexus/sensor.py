@@ -28,7 +28,6 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import SunexCoordinator
-from .const import MODE_MAP
 from .entity import SunexEntity
 
 
@@ -37,13 +36,6 @@ class SunexSensorDescription(SensorEntityDescription):
     """Describes a Sunex S14 EVI sensor."""
 
     value_fn: Callable[[dict[str, Any]], Any]
-
-
-def _mode_text(data: dict[str, Any]) -> str | None:
-    mode = data.get("setpoints", {}).get("mode_0")
-    if mode is None:
-        return None
-    return MODE_MAP.get(mode, f"Tryb {mode}")
 
 
 SENSORS: tuple[SunexSensorDescription, ...] = (
@@ -198,12 +190,6 @@ SENSORS: tuple[SunexSensorDescription, ...] = (
         native_unit_of_measurement=PERCENTAGE,
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda d: d.get("power_plus", {}).get("pump_pwm_pct_198"),
-    ),
-    SunexSensorDescription(
-        key="mode_0",
-        name="Tryb pracy",
-        icon="mdi:state-machine",
-        value_fn=_mode_text,
     ),
     SunexSensorDescription(
         key="eev1_steps_207",
