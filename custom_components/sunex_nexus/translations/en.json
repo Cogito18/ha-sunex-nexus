@@ -1,0 +1,32 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sunex Nexus Split EVI 14 (sprsun-proxy)",
+        "description": "Enter the Docker host address running the sprsun-proxy container.",
+        "data": {
+          "name": "Device name",
+          "host": "IP address / hostname",
+          "port": "Proxy HTTP port",
+          "scan_interval": "Scan interval (s)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot connect to the sprsun-proxy /state endpoint."
+    },
+    "abort": {
+      "already_configured": "Device is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Sunex Nexus Split EVI 14 Options",
+        "data": {
+          "scan_interval": "Scan interval (s)"
+        }
+      }
+    }
+  }
+}

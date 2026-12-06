@@ -1,0 +1,268 @@
+modbus:
+  - name: sunex_s14
+    type: tcp
+    host: 192.168.1.10
+    port: 5020
+    timeout: 5
+    sensors:
+      - name: "Sunex Temp Powrotu CO"
+        unique_id: sunex_temp_powrotu_co
+        slave: 1
+        address: 188
+        input_type: holding
+        data_type: int16
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        scan_interval: 15
+      - name: "Sunex Temp Zasilania CO"
+        unique_id: sunex_temp_zasilania_co
+        slave: 1
+        address: 189
+        input_type: holding
+        data_type: int16
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        scan_interval: 15
+      - name: "Sunex Temp Zewnętrzna"
+        unique_id: sunex_temp_zewnetrzna
+        slave: 1
+        address: 190
+        input_type: holding
+        data_type: int16
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        scan_interval: 30
+      - name: "Sunex Temp Tłoczenia Sprężarki"
+        unique_id: sunex_temp_tloczenia
+        slave: 1
+        address: 191
+        input_type: holding
+        data_type: int16
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        scan_interval: 15
+      - name: "Sunex Temp Ssania"
+        unique_id: sunex_temp_ssania
+        slave: 1
+        address: 192
+        input_type: holding
+        data_type: int16
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        scan_interval: 15
+      - name: "Sunex Ciśnienie Tłoczenia"
+        unique_id: sunex_cisnienie_tloczenia
+        slave: 1
+        address: 193
+        input_type: holding
+        data_type: int16
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: "bar"
+        device_class: pressure
+        state_class: measurement
+        scan_interval: 15
+      - name: "Sunex Ciśnienie Ssania"
+        unique_id: sunex_cisnienie_ssania
+        slave: 1
+        address: 194
+        input_type: holding
+        data_type: int16
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: "bar"
+        device_class: pressure
+        state_class: measurement
+        scan_interval: 15
+      - name: "Sunex Temp CWU"
+        unique_id: sunex_temp_cwu
+        slave: 1
+        address: 195
+        input_type: holding
+        data_type: int16
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        scan_interval: 15
+      - name: "Sunex Temp Parownika"
+        unique_id: sunex_temp_parownika
+        slave: 1
+        address: 196
+        input_type: holding
+        data_type: int16
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        scan_interval: 15
+      - name: "Sunex Pompa Obiegowa PWM"
+        unique_id: sunex_pompa_obiegowa_pwm
+        slave: 1
+        address: 198
+        input_type: holding
+        data_type: uint16
+        scale: 0.1
+        precision: 0
+        unit_of_measurement: "%"
+        state_class: measurement
+        scan_interval: 15
+      - name: "Sunex Wentylator 1"
+        unique_id: sunex_wentylator_1
+        slave: 1
+        address: 200
+        input_type: holding
+        data_type: uint16
+        unit_of_measurement: "rpm"
+        state_class: measurement
+        scan_interval: 15
+      - name: "Sunex Wentylator 2"
+        unique_id: sunex_wentylator_2
+        slave: 1
+        address: 202
+        input_type: holding
+        data_type: uint16
+        unit_of_measurement: "rpm"
+        state_class: measurement
+        scan_interval: 15
+      - name: "Sunex Wydajność Sprężarki"
+        unique_id: sunex_wydajnosc_sprezarki
+        slave: 1
+        address: 204
+        input_type: holding
+        data_type: uint16
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: "%"
+        state_class: measurement
+        scan_interval: 15
+      - name: "Sunex Prędkość Sprężarki"
+        unique_id: sunex_predkosc_sprezarki
+        slave: 1
+        address: 205
+        input_type: holding
+        data_type: uint16
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: "Hz"
+        device_class: frequency
+        state_class: measurement
+        scan_interval: 15
+      - name: "Sunex Moc Sprężarki"
+        unique_id: sunex_moc_sprezarki
+        slave: 1
+        address: 333
+        input_type: holding
+        data_type: uint16
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: "kW"
+        device_class: power
+        state_class: measurement
+        scan_interval: 15
+      - name: "Sunex Napięcie Silnika"
+        unique_id: sunex_napiecie_silnika
+        slave: 1
+        address: 334
+        input_type: holding
+        data_type: uint16
+        unit_of_measurement: "V"
+        device_class: voltage
+        state_class: measurement
+        scan_interval: 15
+      - name: "Sunex Prąd Sprężarki"
+        unique_id: sunex_prad_sprezarki
+        slave: 1
+        address: 335
+        input_type: holding
+        data_type: uint16
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: "A"
+        device_class: current
+        state_class: measurement
+        scan_interval: 15
+      - name: "Sunex Temp Zadana Pogodowa CO"
+        unique_id: sunex_temp_zadana_pogodowa_co
+        slave: 1
+        address: 488
+        input_type: holding
+        data_type: int16
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        scan_interval: 30
+      - name: "Sunex Tryb Pracy (kod)"
+        unique_id: sunex_tryb_pracy_kod
+        slave: 1
+        address: 0
+        input_type: holding
+        data_type: uint16
+        scan_interval: 30
+    switches:
+      - name: "Sunex Pompa Ciepła"
+        unique_id: sunex_power_switch
+        slave: 1
+        address: 40
+        write_type: coil
+        verify:
+          delay: 2
+        scan_interval: 15
+      - name: "Sunex Sterylizacja CWU"
+        unique_id: sunex_sterylizacja_switch
+        slave: 1
+        address: 109
+        write_type: coil
+        verify:
+          delay: 2
+        scan_interval: 30
+    climates:
+      - name: "Sunex CWU"
+        unique_id: sunex_climate_cwu
+        slave: 1
+        address: 195
+        input_type: holding
+        data_type: int16
+        scale: 0.1
+        precision: 1
+        target_temp_register: 3
+        temp_step: 1
+        min_temp: 35
+        max_temp: 55
+        temperature_unit: "°C"
+        scan_interval: 15
+      # Przy włączonej krzywej pogodowej (U12) rejestr 1 (55°C) pełni rolę limitu / nastawy bazowej CO.
+      # Sama krzywa pogodowa CO (X: -15/-5/7/18°C) siedzi w rejestrach: 291, 292, 293, 337.
+      - name: "Sunex CO (limit)"
+        unique_id: sunex_climate_co
+        slave: 1
+        address: 188
+        input_type: holding
+        data_type: int16
+        scale: 0.1
+        precision: 1
+        target_temp_register: 1
+        temp_step: 1
+        min_temp: 25
+        max_temp: 55
+        temperature_unit: "°C"
+        scan_interval: 15

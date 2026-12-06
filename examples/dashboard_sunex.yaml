@@ -1,0 +1,102 @@
+# Gotowy widok Lovelace (3 osobne karty: Sterowanie, Podgląd parametrów, Nastawy).
+# Wklej zawartość w Home Assistant: Edytuj dashboard -> Edytor kodu YAML.
+# Uwaga: jeśli przy dodawaniu integracji zmieniłeś nazwę urządzenia lub w Twoim HA
+# slug encji "ΔT CO" / krzywej ma inny zapis, zweryfikuj entity_id na karcie urządzenia.
+
+title: Pompa ciepła Sunex
+cards:
+  # 1. STEROWANIE
+  - type: vertical-stack
+    cards:
+      - type: entities
+        title: Sterowanie
+        show_header_toggle: false
+        entities:
+          - entity: switch.sunex_nexus_split_evi_14_pompa_ciepla
+            name: Pompa ciepła
+          - entity: switch.sunex_nexus_split_evi_14_sterylizacja_cwu
+            name: Sterylizacja CWU
+      - type: thermostat
+        entity: climate.sunex_nexus_split_evi_14_cwu
+        name: CWU
+
+  # 2. PODGLĄD PARAMETRÓW
+  - type: entities
+    title: Podgląd parametrów
+    state_color: true
+    entities:
+      - entity: sensor.sunex_nexus_split_evi_14_tryb_pracy
+        name: Tryb pracy
+      - entity: binary_sensor.sunex_nexus_split_evi_14_praca_sprezarki
+        name: Praca sprężarki
+      - entity: binary_sensor.sunex_nexus_split_evi_14_zawor_3d_co
+        name: "Zawór 3D: CO"
+      - entity: binary_sensor.sunex_nexus_split_evi_14_grzalka_karteru
+        name: Grzałka karteru
+      - entity: binary_sensor.sunex_nexus_split_evi_14_przeplyw_wody
+        name: Przepływ wody
+      - type: divider
+      - entity: sensor.sunex_nexus_split_evi_14_powrot_co
+        name: Powrót CO
+      - entity: sensor.sunex_nexus_split_evi_14_zasilanie_co
+        name: Zasilanie CO
+      - entity: sensor.sunex_nexus_split_evi_14_dt_co
+        name: ΔT CO
+      - entity: sensor.sunex_nexus_split_evi_14_zadana_pogodowa_co
+        name: Zadana pogodowa CO
+      - entity: sensor.sunex_nexus_split_evi_14_temperatura_zewnetrzna
+        name: Temperatura zewnętrzna
+      - entity: sensor.sunex_nexus_split_evi_14_cwu
+        name: CWU
+      - entity: sensor.sunex_nexus_split_evi_14_tloczenie_sprezarki
+        name: Tłoczenie sprężarki
+      - entity: sensor.sunex_nexus_split_evi_14_ssanie
+        name: Ssanie
+      - entity: sensor.sunex_nexus_split_evi_14_parownik
+        name: Parownik
+      - type: divider
+      - entity: sensor.sunex_nexus_split_evi_14_cisnienie_tloczenia
+        name: Ciśnienie tłoczenia
+      - entity: sensor.sunex_nexus_split_evi_14_cisnienie_ssania
+        name: Ciśnienie ssania
+      - entity: sensor.sunex_nexus_split_evi_14_moc_sprezarki
+        name: Moc sprężarki
+      - entity: sensor.sunex_nexus_split_evi_14_prad_sprezarki
+        name: Prąd sprężarki
+      - entity: sensor.sunex_nexus_split_evi_14_napiecie_silnika
+        name: Napięcie silnika
+      - entity: sensor.sunex_nexus_split_evi_14_wydajnosc_sprezarki
+        name: Wydajność sprężarki
+      - entity: sensor.sunex_nexus_split_evi_14_predkosc_sprezarki
+        name: Prędkość sprężarki
+      - entity: sensor.sunex_nexus_split_evi_14_wentylator_1
+        name: Wentylator 1
+      - entity: sensor.sunex_nexus_split_evi_14_wentylator_2
+        name: Wentylator 2
+      - entity: sensor.sunex_nexus_split_evi_14_pompa_obiegowa_pwm
+        name: Pompa obiegowa PWM
+
+  # 3. NASTAWY (KONFIGURACJA)
+  - type: entities
+    title: Nastawy (Konfiguracja)
+    entities:
+      - entity: number.sunex_nexus_split_evi_14_krzywa_co_15_c
+        name: "Krzywa CO: -15°C"
+      - entity: number.sunex_nexus_split_evi_14_krzywa_co_5_c
+        name: "Krzywa CO: -5°C"
+      - entity: number.sunex_nexus_split_evi_14_krzywa_co_7_c
+        name: "Krzywa CO: +7°C"
+      - entity: number.sunex_nexus_split_evi_14_krzywa_co_18_c
+        name: "Krzywa CO: +18°C"
+      - type: divider
+      - entity: number.sunex_nexus_split_evi_14_krzywa_cwu_0_c
+        name: "Krzywa CWU: 0°C"
+      - entity: number.sunex_nexus_split_evi_14_krzywa_cwu_10_c
+        name: "Krzywa CWU: +10°C"
+      - entity: number.sunex_nexus_split_evi_14_krzywa_cwu_20_c
+        name: "Krzywa CWU: +20°C"
+      - entity: number.sunex_nexus_split_evi_14_krzywa_cwu_30_c
+        name: "Krzywa CWU: +30°C"
+      - type: divider
+      - entity: number.sunex_nexus_split_evi_14_limit_maks_co
+        name: Limit maks. CO

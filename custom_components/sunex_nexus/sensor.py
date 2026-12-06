@@ -1,0 +1,270 @@
+"""Sensor platform for Sunex S14 EVI integration."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass
+from typing import Any
+
+from homeassistant.components.sensor import (
+    SensorDeviceClass,
+    SensorEntity,
+    SensorEntityDescription,
+    SensorStateClass,
+)
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import (
+    PERCENTAGE,
+    EntityCategory,
+    UnitOfElectricCurrent,
+    UnitOfElectricPotential,
+    UnitOfFrequency,
+    UnitOfPower,
+    UnitOfPressure,
+    UnitOfTemperature,
+    UnitOfTime,
+)
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.entity_platform import AddEntitiesCallback
+
+from . import SunexCoordinator
+from .const import MODE_MAP
+from .entity import SunexEntity
+
+
+@dataclass(frozen=True, kw_only=True)
+class SunexSensorDescription(SensorEntityDescription):
+    """Describes a Sunex S14 EVI sensor."""
+
+    value_fn: Callable[[dict[str, Any]], Any]
+
+
+def _mode_text(data: dict[str, Any]) -> str | None:
+    mode = data.get("setpoints", {}).get("mode_0")
+    if mode is None:
+        return None
+    return MODE_MAP.get(mode, f"Tryb {mode}")
+
+
+SENSORS: tuple[SunexSensorDescription, ...] = (
+    SunexSensorDescription(
+        key="return_188",
+        name="Powrót CO",
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda d: d.get("temps_c", {}).get("return_188"),
+    ),
+    SunexSensorDescription(
+        key="supply_189",
+        name="Zasilanie CO",
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda d: d.get("temps_c", {}).get("supply_189"),
+    ),
+    SunexSensorDescription(
+        key="delta_t_co",
+        name="ΔT CO",
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda d: d.get("temps_c", {}).get("delta_t_co"),
+    ),
+    SunexSensorDescription(
+        key="outdoor_190",
+        name="Temperatura zewnętrzna",
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda d: d.get("temps_c", {}).get("outdoor_190"),
+    ),
+    SunexSensorDescription(
+        key="dhw_195",
+        name="CWU",
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda d: d.get("temps_c", {}).get("dhw_195"),
+    ),
+    SunexSensorDescription(
+        key="discharge_191",
+        name="Tłoczenie sprężarki",
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda d: d.get("temps_c", {}).get("discharge_191"),
+    ),
+    SunexSensorDescription(
+        key="suction_192",
+        name="Ssanie",
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda d: d.get("temps_c", {}).get("suction_192"),
+    ),
+    SunexSensorDescription(
+        key="evaporator_196",
+        name="Parownik",
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda d: d.get("temps_c", {}).get("evaporator_196"),
+    ),
+    SunexSensorDescription(
+        key="weather_target_co_488",
+        name="Zadana pogodowa CO",
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda d: d.get("temps_c", {}).get("weather_target_co_488"),
+    ),
+    SunexSensorDescription(
+        key="pressure_discharge_193",
+        name="Ciśnienie tłoczenia",
+        device_class=SensorDeviceClass.PRESSURE,
+        native_unit_of_measurement=UnitOfPressure.BAR,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda d: d.get("pressures_bar", {}).get("discharge_193"),
+    ),
+    SunexSensorDescription(
+        key="pressure_suction_194",
+        name="Ciśnienie ssania",
+        device_class=SensorDeviceClass.PRESSURE,
+        native_unit_of_measurement=UnitOfPressure.BAR,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda d: d.get("pressures_bar", {}).get("suction_194"),
+    ),
+    SunexSensorDescription(
+        key="power_kw_333",
+        name="Moc sprężarki",
+        device_class=SensorDeviceClass.POWER,
+        native_unit_of_measurement=UnitOfPower.KILO_WATT,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda d: d.get("power_plus", {}).get("power_kw_333"),
+    ),
+    SunexSensorDescription(
+        key="voltage_v_334",
+        name="Napięcie silnika",
+        device_class=SensorDeviceClass.VOLTAGE,
+        native_unit_of_measurement=UnitOfElectricPotential.VOLT,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda d: d.get("power_plus", {}).get("voltage_v_334"),
+    ),
+    SunexSensorDescription(
+        key="current_a_335",
+        name="Prąd sprężarki",
+        device_class=SensorDeviceClass.CURRENT,
+        native_unit_of_measurement=UnitOfElectricCurrent.AMPERE,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda d: d.get("power_plus", {}).get("current_a_335"),
+    ),
+    SunexSensorDescription(
+        key="comp_cap_pct_204",
+        name="Wydajność sprężarki",
+        icon="mdi:gauge",
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda d: d.get("power_plus", {}).get("comp_cap_pct_204"),
+    ),
+    SunexSensorDescription(
+        key="comp_speed_hz_205",
+        name="Prędkość sprężarki",
+        device_class=SensorDeviceClass.FREQUENCY,
+        native_unit_of_measurement=UnitOfFrequency.HERTZ,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda d: d.get("power_plus", {}).get("comp_speed_hz_205"),
+    ),
+    SunexSensorDescription(
+        key="fan1_rpm_200",
+        name="Wentylator 1",
+        icon="mdi:fan",
+        native_unit_of_measurement="rpm",
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda d: d.get("power_plus", {}).get("fan1_rpm_200"),
+    ),
+    SunexSensorDescription(
+        key="fan2_rpm_202",
+        name="Wentylator 2",
+        icon="mdi:fan",
+        native_unit_of_measurement="rpm",
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda d: d.get("power_plus", {}).get("fan2_rpm_202"),
+    ),
+    SunexSensorDescription(
+        key="pump_pwm_pct_198",
+        name="Pompa obiegowa PWM",
+        icon="mdi:pump",
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda d: d.get("power_plus", {}).get("pump_pwm_pct_198"),
+    ),
+    SunexSensorDescription(
+        key="mode_0",
+        name="Tryb pracy",
+        icon="mdi:state-machine",
+        value_fn=_mode_text,
+    ),
+    SunexSensorDescription(
+        key="eev1_steps_207",
+        name="Zawór EEV 1",
+        icon="mdi:valve",
+        native_unit_of_measurement="kroki",
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda d: d.get("power_plus", {}).get("eev1_steps_207"),
+    ),
+    SunexSensorDescription(
+        key="eev2_steps_208",
+        name="Zawór EEV 2",
+        icon="mdi:valve",
+        native_unit_of_measurement="kroki",
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda d: d.get("power_plus", {}).get("eev2_steps_208"),
+    ),
+    SunexSensorDescription(
+        key="age_seconds",
+        name="Wiek danych",
+        icon="mdi:clock-outline",
+        native_unit_of_measurement=UnitOfTime.SECONDS,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda d: d.get("age_seconds"),
+    ),
+    SunexSensorDescription(
+        key="snapshots",
+        name="Odebrane ramki",
+        icon="mdi:counter",
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda d: d.get("snapshots"),
+    ),
+)
+
+
+async def async_setup_entry(
+    hass: HomeAssistant,
+    entry: ConfigEntry,
+    async_add_entities: AddEntitiesCallback,
+) -> None:
+    """Set up Sunex S14 EVI sensors."""
+    coordinator: SunexCoordinator = entry.runtime_data
+    async_add_entities(SunexSensor(coordinator, desc) for desc in SENSORS)
+
+
+class SunexSensor(SunexEntity, SensorEntity):
+    """Representation of a Sunex S14 EVI sensor."""
+
+    entity_description: SunexSensorDescription
+
+    def __init__(
+        self, coordinator: SunexCoordinator, description: SunexSensorDescription
+    ) -> None:
+        super().__init__(coordinator, description.key)
+        self.entity_description = description
+
+    @property
+    def native_value(self) -> Any:
+        """Return the sensor value from coordinator data."""
+        return self.entity_description.value_fn(self.coordinator.data or {})

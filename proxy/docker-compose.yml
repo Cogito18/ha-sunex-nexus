@@ -1,0 +1,21 @@
+services:
+  sprsun-proxy:
+    image: ghcr.io/cogito18/sunex-nexus-proxy:latest
+    container_name: sprsun-proxy
+    restart: unless-stopped
+    environment:
+      - TZ=Europe/Warsaw
+      - UPSTREAM_HOST=m2m.sprsun.com
+      - UPSTREAM_PORT=1886
+      - PROXY_PORT=1886
+      - MODBUS_PORT=5020
+      - HTTP_PORT=8186
+      - POLL_INTERVAL=30
+    ports:
+      - "1886:1886"
+      - "5020:5020"
+      - "8186:8186"
+
+# Alternatywnie (bez GHCR): użyj image: python:3.12-alpine,
+# command: ["python3", "-u", "/app/sprsun_proxy.py"]
+# oraz zamontuj wolumen ./sprsun_proxy.py:/app/sprsun_proxy.py:ro
