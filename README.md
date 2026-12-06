@@ -73,6 +73,8 @@ services:
    ```
    Gdy zobaczysz `"ew11_connected": true` oraz aktualne temperatury, połączenie działa. Aplikacja **Heat Pump Pro** powinna działać normalnie.
 
+> **Ważne:** po zmianie pola `Server` w module EW11 na IP hosta z Dockerem obecność działającego kontenera `sprsun-proxy` jest **wymagana**, ponieważ cały ruch do chmury przechodzi przez niego. Jeśli kontener zostanie zatrzymany lub usunięty, aplikacja **Heat Pump Pro** (oraz podgląd producenta) przestanie działać do czasu ponownego uruchomienia kontenera lub przywrócenia `Server: m2m.sprsun.com` w EW11 (sama pompa ciepła grzeje w tym czasie normalnie).
+
 > **Powrót do ustawień fabrycznych w 5 sekund:** wystarczy wpisać w EW11 z powrotem `Server: m2m.sprsun.com` i kliknąć `Submit` + `Restart`.
 
 ---
@@ -151,7 +153,7 @@ Skopiuj folder `custom_components/sunex_nexus/` do `/config/custom_components/su
 ## Quick Start (English)
 
 1. Run `ghcr.io/cogito18/sunex-nexus-proxy:latest` on any Docker host exposing ports `1886`, `5020`, and `8186`.
-2. In your factory **Elfin EW11** (`Communication Settings → netp`), change `Server` from `m2m.sprsun.com` to your Docker host LAN IP and restart EW11. The **Heat Pump Pro** mobile app keeps working transparently.
+2. In your factory **Elfin EW11** (`Communication Settings → netp`), change `Server` from `m2m.sprsun.com` to your Docker host LAN IP and restart EW11. The **Heat Pump Pro** mobile app keeps working transparently (note: the `sprsun-proxy` container must remain running, otherwise **Heat Pump Pro** will lose cloud connectivity until the container is restored or `Server` is reverted to `m2m.sprsun.com`).
 3. Add `https://github.com/Cogito18/ha-sunex-nexus` in **HACS → Custom repositories** (*Integration*), install **Sunex Nexus Split EVI 14**, restart Home Assistant, and add the integration via UI using `<DOCKER_HOST_IP>:8186`.
 
 License: [MIT](LICENSE)
