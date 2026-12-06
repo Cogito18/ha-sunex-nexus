@@ -13,7 +13,7 @@ from homeassistant.components.number import (
     NumberMode,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import EntityCategory, UnitOfTemperature
+from homeassistant.const import EntityCategory, UnitOfTemperature, UnitOfTime
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
@@ -27,6 +27,7 @@ class SunexNumberDescription(NumberEntityDescription):
 
     reg_addr: int
     value_fn: Callable[[dict[str, Any]], float | None]
+    scale: float = 10.0
 
 
 def _curve_point(key: str, idx: int) -> Callable[[dict[str, Any]], float | None]:
@@ -157,6 +158,98 @@ NUMBERS: tuple[SunexNumberDescription, ...] = (
         entity_category=EntityCategory.CONFIG,
         value_fn=lambda d: d.get("setpoints", {}).get("heating_max_c_1"),
     ),
+    SunexNumberDescription(
+        key="co_start_diff_c_6",
+        name="Histereza start CO",
+        reg_addr=6,
+        native_min_value=1.0,
+        native_max_value=15.0,
+        native_step=0.5,
+        device_class=NumberDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        mode=NumberMode.BOX,
+        entity_category=EntityCategory.CONFIG,
+        value_fn=lambda d: d.get("setpoints", {}).get("co_start_diff_c_6"),
+    ),
+    SunexNumberDescription(
+        key="co_stop_diff_c_7",
+        name="Histereza stop CO",
+        reg_addr=7,
+        native_min_value=0.0,
+        native_max_value=10.0,
+        native_step=0.5,
+        device_class=NumberDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        mode=NumberMode.BOX,
+        entity_category=EntityCategory.CONFIG,
+        value_fn=lambda d: d.get("setpoints", {}).get("co_stop_diff_c_7"),
+    ),
+    SunexNumberDescription(
+        key="dhw_start_diff_c_4",
+        name="Histereza start CWU",
+        reg_addr=4,
+        native_min_value=1.0,
+        native_max_value=15.0,
+        native_step=0.5,
+        device_class=NumberDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        mode=NumberMode.BOX,
+        entity_category=EntityCategory.CONFIG,
+        value_fn=lambda d: d.get("setpoints", {}).get("dhw_start_diff_c_4"),
+    ),
+    SunexNumberDescription(
+        key="dhw_stop_diff_c_5",
+        name="Histereza stop CWU",
+        reg_addr=5,
+        native_min_value=0.0,
+        native_max_value=10.0,
+        native_step=0.5,
+        device_class=NumberDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        mode=NumberMode.BOX,
+        entity_category=EntityCategory.CONFIG,
+        value_fn=lambda d: d.get("setpoints", {}).get("dhw_stop_diff_c_5"),
+    ),
+    SunexNumberDescription(
+        key="pump_delta_t_c_15",
+        name="Delta temp. pompy obiegowej",
+        reg_addr=15,
+        native_min_value=2.0,
+        native_max_value=15.0,
+        native_step=0.5,
+        device_class=NumberDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        mode=NumberMode.BOX,
+        entity_category=EntityCategory.CONFIG,
+        value_fn=lambda d: d.get("setpoints", {}).get("pump_delta_t_c_15"),
+    ),
+    SunexNumberDescription(
+        key="heater_start_temp_c_14",
+        name="Temp. załączenia grzałki",
+        reg_addr=14,
+        native_min_value=-25.0,
+        native_max_value=15.0,
+        native_step=1.0,
+        device_class=NumberDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        mode=NumberMode.BOX,
+        entity_category=EntityCategory.CONFIG,
+        value_fn=lambda d: d.get("setpoints", {}).get("heater_start_temp_c_14"),
+    ),
+    SunexNumberDescription(
+        key="heater_delay_min_13",
+        name="Opóźnienie załączenia grzałki",
+        reg_addr=13,
+        native_min_value=0,
+        native_max_value=120,
+        native_step=1,
+        scale=1.0,
+        device_class=NumberDeviceClass.DURATION,
+        native_unit_of_measurement=UnitOfTime.MINUTES,
+        mode=NumberMode.BOX,
+        entity_category=EntityCategory.CONFIG,
+        value_fn=lambda d: d.get("setpoints", {}).get("heater_delay_min_13"),
+    ),
 )
 
 
@@ -187,7 +280,8 @@ class SunexNumber(SunexEntity, NumberEntity):
         return self.entity_description.value_fn(self.coordinator.data or {})
 
     async def async_set_native_value(self, value: float) -> None:
-        """Write updated temperature setpoint (scaled x10) to Carel register."""
+        """Write updated scaled setpoint to Carel holding register."""
         await self.coordinator.async_write_holding(
-            self.entity_description.reg_addr, int(round(value * 10))
+            self.entity_description.reg_addr,
+            int(round(value * self.entity_description.scale)),
         )

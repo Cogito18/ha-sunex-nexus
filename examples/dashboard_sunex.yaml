@@ -100,3 +100,18 @@ cards:
       - type: divider
       - entity: number.sunex_nexus_split_evi_14_limit_maks_co
         name: Limit maks. CO
+      - entity: number.sunex_nexus_split_evi_14_histereza_start_co
+        name: Histereza start CO
+      - entity: number.sunex_nexus_split_evi_14_histereza_stop_co
+        name: Histereza stop CO
+      - entity: number.sunex_nexus_split_evi_14_histereza_start_cwu
+        name: Histereza start CWU
+      - entity: number.sunex_nexus_split_evi_14_histereza_stop_cwu
+        name: Histereza stop CWU
+      - entity: number.sunex_nexus_split_evi_14_delta_temp_pompy_obiegowej
+        name: Delta temp. pompy obiegowej
+      - type: divider
+      - entity: number.sunex_nexus_split_evi_14_temp_zalaczenia_grzalki
+        name: Temp. załączenia grzałki
+      - entity: number.sunex_nexus_split_evi_14_opoznienie_zalaczenia_grzalki
+        name: Opóźnienie załączenia grzałki

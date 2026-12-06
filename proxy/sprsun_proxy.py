@@ -233,6 +233,13 @@ class State:
                     "heating_max_c_1": round(self.s16(1) / 10, 1),
                     "cooling_c_2": round(self.s16(2) / 10, 1),
                     "dhw_c_3": round(self.s16(3) / 10, 1),
+                    "dhw_start_diff_c_4": round(self.s16(4) / 10, 1),
+                    "dhw_stop_diff_c_5": round(self.s16(5) / 10, 1),
+                    "co_start_diff_c_6": round(self.s16(6) / 10, 1),
+                    "co_stop_diff_c_7": round(self.s16(7) / 10, 1),
+                    "heater_delay_min_13": self.u16(13),
+                    "heater_start_temp_c_14": round(self.s16(14) / 10, 1),
+                    "pump_delta_t_c_15": round(self.s16(15) / 10, 1),
                     "co_curve_y_291_292_293_337": [
                         round(self.s16(291) / 10, 1),
                         round(self.s16(292) / 10, 1),

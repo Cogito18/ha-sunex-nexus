@@ -128,6 +128,11 @@ Skopiuj folder `custom_components/sunex_nexus/` do `/config/custom_components/su
 | **Krzywa CO: `-15°C` / `-5°C` / `+7°C` / `+18°C`** | `H[291]`, `H[292]`, `H[293]`, `H[337]` | `20–55 °C` (krok `0,5 °C`) |
 | **Krzywa CWU: `0°C` / `+10°C` / `+20°C` / `+30°C`** | `H[294]`, `H[295]`, `H[296]`, `H[338]` | `35–55 °C` (krok `0,5 °C`) |
 | **Limit maks. CO** | `H[1]` | `25–60 °C` (krok `1 °C`) |
+| **Histereza start / stop CO** | `H[6]`, `H[7]` | `1–15 °C` / `0–10 °C` (krok `0,5 °C`) |
+| **Histereza start / stop CWU** | `H[4]`, `H[5]` | `1–15 °C` / `0–10 °C` (krok `0,5 °C`) |
+| **Delta temp. pompy obiegowej** | `H[15]` | `2–15 °C` (krok `0,5 °C`) |
+| **Temp. załączenia grzałki** | `H[14]` | `-25..15 °C` (krok `1 °C`) |
+| **Opóźnienie załączenia grzałki** | `H[13]` | `0–120 min` (krok `1 min`) |
 
 ### Diagnostyka
 - **Połączenie EW11** (`binary_sensor`), **Zawór EEV 1 / EEV 2** w krokach (`H[207]`, `H[208]`), **Wiek danych** (`s`), **Odebrane ramki**.
