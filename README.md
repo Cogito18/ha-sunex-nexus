@@ -1,6 +1,6 @@
 # Sunex Nexus Split EVI 14 (SPRSUN Carel) — Home Assistant
 
-Lokalna integracja dla **Home Assistant (HACS)** oraz lekki kontener proxy **Docker (`sprsun-proxy`)** do pomp ciepła **Sunex Nexus Split EVI 14** (oraz pokrewnych jednostek **SPRSUN** ze sterownikiem **Carel CGK050V2LS** i fabrycznym modułem Wi-Fi **Elfin EW11**).
+Lokalna integracja dla **Home Assistant (Marketplace / HACS)** oraz lekki kontener proxy **Docker (`sprsun-proxy`)** do pomp ciepła **Sunex Nexus Split EVI 14** (oraz pokrewnych jednostek **SPRSUN** ze sterownikiem **Carel CGK050V2LS** i fabrycznym modułem Wi-Fi **Elfin EW11**).
 
 - **Zero dodatkowego sprzętu:** wykorzystuje fabryczny moduł **Elfin EW11**, który już masz w pompie.
 - **Działa równolegle z aplikacją mobilną:** **Heat Pump Pro** oraz podgląd producenta/serwisu (`m2m.sprsun.com:1886`) działają w 100% bez zmian.
@@ -26,7 +26,7 @@ Kontener `sprsun-proxy` przekazuje ruch pomiędzy modułem EW11 a serwerem `m2m.
 
 - Pompa ciepła **Sunex Nexus Split EVI 14** / **SPRSUN** ze sterownikiem **Carel** i fabrycznym **Elfin EW11** łączącym się z `m2m.sprsun.com:1886`.
 - Dowolny host z **Dockerem** w sieci lokalnej (Portainer, Dockhand, Docker Compose — obrazy `linux/amd64` oraz `linux/arm64`).
-- **Home Assistant `2024.6.0`+** (zalecany **HACS**).
+- **Home Assistant `2026.11`+** (wbudowany **Marketplace**) lub starszy HA `2024.6+` z **HACS**.
 
 ---
 
@@ -79,15 +79,19 @@ services:
 
 ---
 
-### Krok 3 — Zainstaluj integrację w Home Assistant (HACS)
+<!-- ha-marketplace:exclude-start -->
+### Krok 3 — Zainstaluj integrację w Home Assistant (Marketplace / HACS)
 
-#### Przez HACS (zalecane)
-1. Otwórz **HACS → Integracje → menu `⋮` → Niestandardowe repozytoria**.
+#### Przez Marketplace (HA 2026.11+, zalecane)
+1. Otwórz **Ustawienia → Marketplace → menu `⋮` → Niestandardowe repozytoria**.
 2. Wklej URL: `https://github.com/Cogito18/ha-sunex-nexus` i wybierz kategorię **Integration**.
 3. Pobierz integrację **Sunex Nexus Split EVI 14 (SPRSUN Carel)** i zrób **restart Home Assistant**.
 
-#### Ręcznie (bez HACS)
+> **Starsze wersje Home Assistant (< 2026.11):** użyj **HACS → Integracje → menu `⋮` → Niestandardowe repozytoria** z tym samym adresem URL.
+
+#### Ręcznie (bez Marketplace / HACS)
 Skopiuj folder `custom_components/sunex_nexus/` do `/config/custom_components/sunex_nexus/` w Home Assistant i zrób restart.
+<!-- ha-marketplace:exclude-end -->
 
 ---
 
@@ -154,6 +158,6 @@ Skopiuj folder `custom_components/sunex_nexus/` do `/config/custom_components/su
 
 1. Run `ghcr.io/cogito18/sunex-nexus-proxy:latest` on any Docker host exposing ports `1886`, `5020`, and `8186`.
 2. In your factory **Elfin EW11** (`Communication Settings → netp`), change `Server` from `m2m.sprsun.com` to your Docker host LAN IP and restart EW11. The **Heat Pump Pro** mobile app keeps working transparently (note: the `sprsun-proxy` container must remain running, otherwise **Heat Pump Pro** will lose cloud connectivity until the container is restored or `Server` is reverted to `m2m.sprsun.com`).
-3. Add `https://github.com/Cogito18/ha-sunex-nexus` in **HACS → Custom repositories** (*Integration*), install **Sunex Nexus Split EVI 14**, restart Home Assistant, and add the integration via UI using `<DOCKER_HOST_IP>:8186`.
+3. Add `https://github.com/Cogito18/ha-sunex-nexus` in **Settings → Marketplace → Custom repositories** *(or HACS on HA < 2026.11)* with category *Integration*, install **Sunex Nexus Split EVI 14**, restart Home Assistant, and add the integration via UI using `<DOCKER_HOST_IP>:8186`.
 
 License: [MIT](LICENSE)
