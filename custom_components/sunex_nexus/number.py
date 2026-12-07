@@ -156,7 +156,22 @@ NUMBERS: tuple[SunexNumberDescription, ...] = (
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         mode=NumberMode.BOX,
         entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
         value_fn=lambda d: d.get("setpoints", {}).get("heating_max_c_1"),
+    ),
+    SunexNumberDescription(
+        key="cooling_c_2",
+        name="Nastawa chłodzenia",
+        reg_addr=2,
+        native_min_value=7.0,
+        native_max_value=30.0,
+        native_step=0.5,
+        device_class=NumberDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        mode=NumberMode.BOX,
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
+        value_fn=lambda d: d.get("setpoints", {}).get("cooling_c_2"),
     ),
     SunexNumberDescription(
         key="co_start_diff_c_6",
@@ -169,6 +184,7 @@ NUMBERS: tuple[SunexNumberDescription, ...] = (
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         mode=NumberMode.BOX,
         entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
         value_fn=lambda d: d.get("setpoints", {}).get("co_start_diff_c_6"),
     ),
     SunexNumberDescription(
@@ -182,6 +198,7 @@ NUMBERS: tuple[SunexNumberDescription, ...] = (
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         mode=NumberMode.BOX,
         entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
         value_fn=lambda d: d.get("setpoints", {}).get("co_stop_diff_c_7"),
     ),
     SunexNumberDescription(
@@ -195,6 +212,7 @@ NUMBERS: tuple[SunexNumberDescription, ...] = (
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         mode=NumberMode.BOX,
         entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
         value_fn=lambda d: d.get("setpoints", {}).get("dhw_start_diff_c_4"),
     ),
     SunexNumberDescription(
@@ -208,6 +226,7 @@ NUMBERS: tuple[SunexNumberDescription, ...] = (
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         mode=NumberMode.BOX,
         entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
         value_fn=lambda d: d.get("setpoints", {}).get("dhw_stop_diff_c_5"),
     ),
     SunexNumberDescription(
@@ -221,6 +240,7 @@ NUMBERS: tuple[SunexNumberDescription, ...] = (
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         mode=NumberMode.BOX,
         entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
         value_fn=lambda d: d.get("setpoints", {}).get("pump_delta_t_c_15"),
     ),
     SunexNumberDescription(
@@ -234,6 +254,7 @@ NUMBERS: tuple[SunexNumberDescription, ...] = (
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         mode=NumberMode.BOX,
         entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
         value_fn=lambda d: d.get("setpoints", {}).get("heater_start_temp_c_14"),
     ),
     SunexNumberDescription(
@@ -248,6 +269,7 @@ NUMBERS: tuple[SunexNumberDescription, ...] = (
         native_unit_of_measurement=UnitOfTime.MINUTES,
         mode=NumberMode.BOX,
         entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
         value_fn=lambda d: d.get("setpoints", {}).get("heater_delay_min_13"),
     ),
 )

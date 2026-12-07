@@ -44,12 +44,14 @@ BINARY_SENSORS: tuple[SunexBinaryDescription, ...] = (
         key="crankcase_heater_10",
         name="Grzałka karteru",
         device_class=BinarySensorDeviceClass.HEAT,
+        entity_registry_enabled_default=False,
         value_fn=lambda d: d.get("binary_states", {}).get("crankcase_heater_10"),
     ),
     SunexBinaryDescription(
         key="flow_0",
         name="Przepływ wody",
         device_class=BinarySensorDeviceClass.MOVING,
+        entity_registry_enabled_default=False,
         value_fn=lambda d: d.get("binary_states", {}).get("flow_0"),
     ),
     SunexBinaryDescription(

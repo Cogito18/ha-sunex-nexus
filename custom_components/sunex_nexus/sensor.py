@@ -85,6 +85,7 @@ SENSORS: tuple[SunexSensorDescription, ...] = (
         device_class=SensorDeviceClass.TEMPERATURE,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
         value_fn=lambda d: d.get("temps_c", {}).get("discharge_191"),
     ),
     SunexSensorDescription(
@@ -93,6 +94,7 @@ SENSORS: tuple[SunexSensorDescription, ...] = (
         device_class=SensorDeviceClass.TEMPERATURE,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
         value_fn=lambda d: d.get("temps_c", {}).get("suction_192"),
     ),
     SunexSensorDescription(
@@ -101,6 +103,7 @@ SENSORS: tuple[SunexSensorDescription, ...] = (
         device_class=SensorDeviceClass.TEMPERATURE,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
         value_fn=lambda d: d.get("temps_c", {}).get("evaporator_196"),
     ),
     SunexSensorDescription(
@@ -117,6 +120,7 @@ SENSORS: tuple[SunexSensorDescription, ...] = (
         device_class=SensorDeviceClass.PRESSURE,
         native_unit_of_measurement=UnitOfPressure.BAR,
         state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
         value_fn=lambda d: d.get("pressures_bar", {}).get("discharge_193"),
     ),
     SunexSensorDescription(
@@ -125,6 +129,7 @@ SENSORS: tuple[SunexSensorDescription, ...] = (
         device_class=SensorDeviceClass.PRESSURE,
         native_unit_of_measurement=UnitOfPressure.BAR,
         state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
         value_fn=lambda d: d.get("pressures_bar", {}).get("suction_194"),
     ),
     SunexSensorDescription(
@@ -141,6 +146,7 @@ SENSORS: tuple[SunexSensorDescription, ...] = (
         device_class=SensorDeviceClass.VOLTAGE,
         native_unit_of_measurement=UnitOfElectricPotential.VOLT,
         state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
         value_fn=lambda d: d.get("power_plus", {}).get("voltage_v_334"),
     ),
     SunexSensorDescription(
@@ -149,6 +155,7 @@ SENSORS: tuple[SunexSensorDescription, ...] = (
         device_class=SensorDeviceClass.CURRENT,
         native_unit_of_measurement=UnitOfElectricCurrent.AMPERE,
         state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
         value_fn=lambda d: d.get("power_plus", {}).get("current_a_335"),
     ),
     SunexSensorDescription(
@@ -157,6 +164,7 @@ SENSORS: tuple[SunexSensorDescription, ...] = (
         icon="mdi:gauge",
         native_unit_of_measurement=PERCENTAGE,
         state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
         value_fn=lambda d: d.get("power_plus", {}).get("comp_cap_pct_204"),
     ),
     SunexSensorDescription(
@@ -173,6 +181,7 @@ SENSORS: tuple[SunexSensorDescription, ...] = (
         icon="mdi:fan",
         native_unit_of_measurement="rpm",
         state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
         value_fn=lambda d: d.get("power_plus", {}).get("fan1_rpm_200"),
     ),
     SunexSensorDescription(
@@ -181,6 +190,7 @@ SENSORS: tuple[SunexSensorDescription, ...] = (
         icon="mdi:fan",
         native_unit_of_measurement="rpm",
         state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
         value_fn=lambda d: d.get("power_plus", {}).get("fan2_rpm_202"),
     ),
     SunexSensorDescription(
@@ -198,6 +208,7 @@ SENSORS: tuple[SunexSensorDescription, ...] = (
         native_unit_of_measurement="kroki",
         state_class=SensorStateClass.MEASUREMENT,
         entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
         value_fn=lambda d: d.get("power_plus", {}).get("eev1_steps_207"),
     ),
     SunexSensorDescription(
@@ -207,6 +218,7 @@ SENSORS: tuple[SunexSensorDescription, ...] = (
         native_unit_of_measurement="kroki",
         state_class=SensorStateClass.MEASUREMENT,
         entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
         value_fn=lambda d: d.get("power_plus", {}).get("eev2_steps_208"),
     ),
     SunexSensorDescription(
@@ -216,6 +228,7 @@ SENSORS: tuple[SunexSensorDescription, ...] = (
         native_unit_of_measurement=UnitOfTime.SECONDS,
         state_class=SensorStateClass.MEASUREMENT,
         entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
         value_fn=lambda d: d.get("age_seconds"),
     ),
     SunexSensorDescription(
@@ -224,6 +237,7 @@ SENSORS: tuple[SunexSensorDescription, ...] = (
         icon="mdi:counter",
         state_class=SensorStateClass.TOTAL_INCREASING,
         entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
         value_fn=lambda d: d.get("snapshots"),
     ),
 )

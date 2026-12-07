@@ -112,6 +112,8 @@ Skopiuj folder `custom_components/sunex_nexus/` do `/config/custom_components/su
 
 ## Dostępne encje
 
+> **Domyślnie wyłączone encje:** aby nie zaśmiecać widoku urządzenia ani bazy Recordera, zaawansowane encje chłodnicze, diagnostyczne oraz nastawy instalatorskie oznaczone poniżej jako *(domyślnie wyłączona/wyłączone)* startują jako wyłączone w rejestrze encji HA (`entity_registry_enabled_default=False`). Każdą z nich możesz włączyć jednym kliknięciem na karcie urządzenia w Home Assistant *(istniejące instalacje zachowują swój dotychczasowy stan encji)*.
+
 ### Sterowanie
 | Encja | Typ | Rejestr | Opis |
 | :--- | :--- | :---: | :--- |
@@ -124,24 +126,26 @@ Skopiuj folder `custom_components/sunex_nexus/` do `/config/custom_components/su
 | Kategoria | Encje |
 | :--- | :--- |
 | **Temperatury CO / CWU** | Powrót CO (`H[188]`), Zasilanie CO (`H[189]`), ΔT CO (`Zasilanie − Powrót`), Zadana pogodowa CO (`H[488]`), CWU (`H[195]`), Temperatura zewnętrzna (`H[190]`) |
-| **Obieg chłodniczy** | Tłoczenie sprężarki (`H[191]`), Ssanie (`H[192]`), Parownik (`H[196]`), Ciśnienie tłoczenia (`H[193]`), Ciśnienie ssania (`H[194]`) |
-| **Falownik Power+ i osprzęt** | Moc sprężarki w kW (`H[333]`), Napięcie silnika w V (`H[334]`), Prąd sprężarki w A (`H[335]`), Wydajność w % (`H[204]`), Prędkość w Hz (`H[205]`), Wentylator 1/2 w rpm (`H[200]`, `H[202]`), Pompa obiegowa PWM w % (`H[198]`) |
-| **Stany binarne** | Praca sprężarki (`DI 6`), Zawór 3D: CO (`DI 11`), Grzałka karteru (`DI 10`), Przepływ wody (`DI 0`) |
+| **Obieg chłodniczy** *(domyślnie wyłączone)* | Tłoczenie sprężarki (`H[191]`), Ssanie (`H[192]`), Parownik (`H[196]`), Ciśnienie tłoczenia (`H[193]`), Ciśnienie ssania (`H[194]`) |
+| **Falownik Power+ i osprzęt** | **Włączone domyślnie:** Moc sprężarki w kW (`H[333]`), Prędkość w Hz (`H[205]`), Pompa obiegowa PWM w % (`H[198]`)<br>**Domyślnie wyłączone:** Napięcie silnika w V (`H[334]`), Prąd sprężarki w A (`H[335]`), Wydajność w % (`H[204]`), Wentylator 1/2 w rpm (`H[200]`, `H[202]`) |
+| **Stany binarne** | **Włączone domyślnie:** Praca sprężarki (`DI 6`), Zawór 3D: CO (`DI 11`)<br>**Domyślnie wyłączone:** Grzałka karteru (`DI 10`), Przepływ wody (`DI 0`) |
 
 ### Nastawy (Konfiguracja)
-| Encja | Rejestr | Zakres |
-| :--- | :---: | :--- |
-| **Krzywa CO: `-15°C` / `-5°C` / `+7°C` / `+18°C`** | `H[291]`, `H[292]`, `H[293]`, `H[337]` | `20–55 °C` (krok `0,5 °C`) |
-| **Krzywa CWU: `0°C` / `+10°C` / `+20°C` / `+30°C`** | `H[294]`, `H[295]`, `H[296]`, `H[338]` | `35–55 °C` (krok `0,5 °C`) |
-| **Limit maks. CO** | `H[1]` | `25–60 °C` (krok `1 °C`) |
-| **Histereza start / stop CO** | `H[6]`, `H[7]` | `1–15 °C` / `0–10 °C` (krok `0,5 °C`) |
-| **Histereza start / stop CWU** | `H[4]`, `H[5]` | `1–15 °C` / `0–10 °C` (krok `0,5 °C`) |
-| **Delta temp. pompy obiegowej** | `H[15]` | `2–15 °C` (krok `0,5 °C`) |
-| **Temp. załączenia grzałki** | `H[14]` | `-25..15 °C` (krok `1 °C`) |
-| **Opóźnienie załączenia grzałki** | `H[13]` | `0–120 min` (krok `1 min`) |
+| Encja | Rejestr | Zakres | Domyślnie |
+| :--- | :---: | :--- | :---: |
+| **Krzywa CO: `-15°C` / `-5°C` / `+7°C` / `+18°C`** | `H[291]`, `H[292]`, `H[293]`, `H[337]` | `20–55 °C` (krok `0,5 °C`) | Włączone |
+| **Krzywa CWU: `0°C` / `+10°C` / `+20°C` / `+30°C`** | `H[294]`, `H[295]`, `H[296]`, `H[338]` | `35–55 °C` (krok `0,5 °C`) | Włączone |
+| **Limit maks. CO** | `H[1]` | `25–60 °C` (krok `1 °C`) | Wyłączona |
+| **Nastawa chłodzenia** | `H[2]` | `7–30 °C` (krok `0,5 °C`) | Wyłączona |
+| **Histereza start / stop CO** | `H[6]`, `H[7]` | `1–15 °C` / `0–10 °C` (krok `0,5 °C`) | Wyłączone |
+| **Histereza start / stop CWU** | `H[4]`, `H[5]` | `1–15 °C` / `0–10 °C` (krok `0,5 °C`) | Wyłączone |
+| **Delta temp. pompy obiegowej** | `H[15]` | `2–15 °C` (krok `0,5 °C`) | Wyłączona |
+| **Temp. załączenia grzałki** | `H[14]` | `-25..15 °C` (krok `1 °C`) | Wyłączona |
+| **Opóźnienie załączenia grzałki** | `H[13]` | `0–120 min` (krok `1 min`) | Wyłączona |
 
 ### Diagnostyka
-- **Połączenie EW11** (`binary_sensor`), **Zawór EEV 1 / EEV 2** w krokach (`H[207]`, `H[208]`), **Wiek danych** (`s`), **Odebrane ramki**.
+- **Włączona domyślnie:** **Połączenie EW11** (`binary_sensor`).
+- **Domyślnie wyłączone:** **Zawór EEV 1 / EEV 2** w krokach (`H[207]`, `H[208]`), **Wiek danych** (`s`), **Odebrane ramki**.
 
 ---
 
