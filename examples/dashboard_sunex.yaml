@@ -56,6 +56,8 @@ cards:
       #   name: Ssanie
       # - entity: sensor.sunex_nexus_split_evi_14_parownik
       #   name: Parownik
+      # - entity: sensor.sunex_nexus_split_evi_14_temp_nasycenia_parowania
+      #   name: Temp. nasycenia parowania
       - type: divider
       # - entity: sensor.sunex_nexus_split_evi_14_cisnienie_tloczenia
       #   name: Ciśnienie tłoczenia
@@ -67,12 +69,20 @@ cards:
       #   name: Prąd sprężarki
       # - entity: sensor.sunex_nexus_split_evi_14_napiecie_silnika
       #   name: Napięcie silnika
+      # - entity: sensor.sunex_nexus_split_evi_14_zadana_wydajnosc_sprezarki
+      #   name: Żądana wydajność sprężarki
       # - entity: sensor.sunex_nexus_split_evi_14_wydajnosc_sprezarki
       #   name: Wydajność sprężarki
       - entity: sensor.sunex_nexus_split_evi_14_predkosc_sprezarki
         name: Prędkość sprężarki
+      # - entity: sensor.sunex_nexus_split_evi_14_wentylator_pwm
+      #   name: Wentylator PWM
+      # - entity: sensor.sunex_nexus_split_evi_14_wentylator_1_zadane
+      #   name: Wentylator 1 (zadane)
       # - entity: sensor.sunex_nexus_split_evi_14_wentylator_1
       #   name: Wentylator 1
+      # - entity: sensor.sunex_nexus_split_evi_14_wentylator_2_zadane
+      #   name: Wentylator 2 (zadane)
       # - entity: sensor.sunex_nexus_split_evi_14_wentylator_2
       #   name: Wentylator 2
       - entity: sensor.sunex_nexus_split_evi_14_pompa_obiegowa_pwm
@@ -90,6 +100,14 @@ cards:
         name: "Krzywa CO: +7°C"
       - entity: number.sunex_nexus_split_evi_14_krzywa_co_18_c
         name: "Krzywa CO: +18°C"
+      - entity: number.sunex_nexus_split_evi_14_krzywa_co_x1_temp_zewn
+        name: "Krzywa CO: X1 (temp. zewn.)"
+      - entity: number.sunex_nexus_split_evi_14_krzywa_co_x2_temp_zewn
+        name: "Krzywa CO: X2 (temp. zewn.)"
+      - entity: number.sunex_nexus_split_evi_14_krzywa_co_x3_temp_zewn
+        name: "Krzywa CO: X3 (temp. zewn.)"
+      - entity: number.sunex_nexus_split_evi_14_krzywa_co_x4_temp_zewn
+        name: "Krzywa CO: X4 (temp. zewn.)"
       - type: divider
       - entity: number.sunex_nexus_split_evi_14_krzywa_cwu_0_c
         name: "Krzywa CWU: 0°C"
@@ -99,7 +117,32 @@ cards:
         name: "Krzywa CWU: +20°C"
       - entity: number.sunex_nexus_split_evi_14_krzywa_cwu_30_c
         name: "Krzywa CWU: +30°C"
-      # Poniższe nastawy instalatorskie są domyślnie wyłączone — odkomentuj po włączeniu na karcie urządzenia w HA:
+      - entity: number.sunex_nexus_split_evi_14_krzywa_cwu_x1_temp_zewn
+        name: "Krzywa CWU: X1 (temp. zewn.)"
+      - entity: number.sunex_nexus_split_evi_14_krzywa_cwu_x2_temp_zewn
+        name: "Krzywa CWU: X2 (temp. zewn.)"
+      - entity: number.sunex_nexus_split_evi_14_krzywa_cwu_x3_temp_zewn
+        name: "Krzywa CWU: X3 (temp. zewn.)"
+      - entity: number.sunex_nexus_split_evi_14_krzywa_cwu_x4_temp_zewn
+        name: "Krzywa CWU: X4 (temp. zewn.)"
+      # Poniższe nastawy instalatorskie i zaawansowane są domyślnie wyłączone — odkomentuj po włączeniu na karcie urządzenia w HA:
+      # - type: divider
+      # - entity: number.sunex_nexus_split_evi_14_krzywa_chlodzenia_x1_temp_zewn
+      #   name: "Krzywa chłodzenia: X1 (temp. zewn.)"
+      # - entity: number.sunex_nexus_split_evi_14_krzywa_chlodzenia_x2_temp_zewn
+      #   name: "Krzywa chłodzenia: X2 (temp. zewn.)"
+      # - entity: number.sunex_nexus_split_evi_14_krzywa_chlodzenia_x3_temp_zewn
+      #   name: "Krzywa chłodzenia: X3 (temp. zewn.)"
+      # - entity: number.sunex_nexus_split_evi_14_krzywa_chlodzenia_x4_temp_zewn
+      #   name: "Krzywa chłodzenia: X4 (temp. zewn.)"
+      # - entity: number.sunex_nexus_split_evi_14_krzywa_chlodzenia_y1
+      #   name: "Krzywa chłodzenia: Y1"
+      # - entity: number.sunex_nexus_split_evi_14_krzywa_chlodzenia_y2
+      #   name: "Krzywa chłodzenia: Y2"
+      # - entity: number.sunex_nexus_split_evi_14_krzywa_chlodzenia_y3
+      #   name: "Krzywa chłodzenia: Y3"
+      # - entity: number.sunex_nexus_split_evi_14_krzywa_chlodzenia_y4
+      #   name: "Krzywa chłodzenia: Y4"
       # - type: divider
       # - entity: number.sunex_nexus_split_evi_14_limit_maks_co
       #   name: Limit maks. CO
@@ -120,3 +163,14 @@ cards:
       #   name: Temp. załączenia grzałki
       # - entity: number.sunex_nexus_split_evi_14_opoznienie_zalaczenia_grzalki
       #   name: Opóźnienie załączenia grzałki
+      # - type: divider
+      # - entity: number.sunex_nexus_split_evi_14_regulator_pid_kp
+      #   name: "Regulator PID: Kp"
+      # - entity: number.sunex_nexus_split_evi_14_regulator_pid_ti
+      #   name: "Regulator PID: Ti"
+      # - entity: number.sunex_nexus_split_evi_14_regulator_pid_td
+      #   name: "Regulator PID: Td"
+      # - entity: number.sunex_nexus_split_evi_14_auto_grzanie_chlodz_temp_zewn
+      #   name: "Auto grzanie/chłodz.: Temp. zewn."
+      # - entity: number.sunex_nexus_split_evi_14_auto_grzanie_chlodz_histereza
+      #   name: "Auto grzanie/chłodz.: Histereza"
