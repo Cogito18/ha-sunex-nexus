@@ -16,6 +16,7 @@ PLATFORMS: list[Platform] = [
     Platform.NUMBER,
     Platform.SELECT,
     Platform.BUTTON,
+    Platform.TIME,
 ]
 
 MODE_MAP: dict[int, str] = {
@@ -98,3 +99,10 @@ WEEKDAY_MAP: dict[int, str] = {
     7: "Niedziela",
 }
 WEEKDAY_REVERSE_MAP: dict[str, int] = {v: k for k, v in WEEKDAY_MAP.items()}
+
+SG_MODE_MAP: dict[int, str] = {
+    0: "Normal",
+    1: "SG-",
+    2: "SG+",
+    3: "SG++",
+}

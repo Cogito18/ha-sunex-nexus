@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
@@ -21,9 +22,11 @@ class SunexSwitchDescription(SwitchEntityDescription):
 
     coil_addr: int
     state_key: str
+    device_role: str = "main"
+    value_fn: Callable[[dict[str, Any]], bool | None] | None = None
 
 
-SWITCHES: tuple[SunexSwitchDescription, ...] = (
+_BASE_SWITCHES: tuple[SunexSwitchDescription, ...] = (
     SunexSwitchDescription(
         key="power_40",
         name="Pompa ciepła",
@@ -45,7 +48,7 @@ SWITCHES: tuple[SunexSwitchDescription, ...] = (
         coil_addr=38,
         state_key="schedule_onoff_38",
         entity_category=EntityCategory.CONFIG,
-        entity_registry_enabled_default=False,
+        device_role="schedule",
     ),
     SunexSwitchDescription(
         key="schedule_setpoint_39",
@@ -53,6 +56,15 @@ SWITCHES: tuple[SunexSwitchDescription, ...] = (
         icon="mdi:calendar-edit",
         coil_addr=39,
         state_key="schedule_setpoint_39",
+        entity_category=EntityCategory.CONFIG,
+        device_role="schedule",
+    ),
+    SunexSwitchDescription(
+        key="pump_auto_47",
+        name="Pompa obiegowa: automatyczna",
+        icon="mdi:pump",
+        coil_addr=47,
+        state_key="pump_auto_47",
         entity_category=EntityCategory.CONFIG,
         entity_registry_enabled_default=False,
     ),
@@ -65,6 +77,77 @@ SWITCHES: tuple[SunexSwitchDescription, ...] = (
         entity_category=EntityCategory.CONFIG,
         entity_registry_enabled_default=False,
     ),
+    SunexSwitchDescription(
+        key="crank_chassis_heater_en_1",
+        name="Zezwolenie: grzałka karteru/obudowy",
+        icon="mdi:radiator",
+        coil_addr=1,
+        state_key="crank_chassis_heater_en_1",
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
+    ),
+    SunexSwitchDescription(
+        key="auto_start_2",
+        name="Auto Start po zaniku zasilania",
+        icon="mdi:restart",
+        coil_addr=2,
+        state_key="auto_start_2",
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
+    ),
+    SunexSwitchDescription(
+        key="antifreeze_1_53",
+        name="Ochrona przed zamarzaniem: 1. stopień",
+        icon="mdi:snowflake-alert",
+        coil_addr=53,
+        state_key="antifreeze_1_53",
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
+        device_role="service",
+    ),
+    SunexSwitchDescription(
+        key="antifreeze_2_54",
+        name="Ochrona przed zamarzaniem: 2. stopień",
+        icon="mdi:snowflake-alert",
+        coil_addr=54,
+        state_key="antifreeze_2_54",
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
+        device_role="service",
+    ),
+)
+
+_ZONE_DAYS: tuple[tuple[str, str, int], ...] = (
+    ("mon", "Poniedziałek", 78),
+    ("tue", "Wtorek", 79),
+    ("wed", "Środa", 80),
+    ("thu", "Czwartek", 81),
+    ("fri", "Piątek", 82),
+    ("sat", "Sobota", 83),
+    ("sun", "Niedziela", 84),
+)
+
+
+def _zone_day_value(day_key: str) -> Callable[[dict[str, Any]], bool | None]:
+    def _get(data: dict[str, Any]) -> bool | None:
+        return data.get("schedules", {}).get("zone_days_78_84", {}).get(day_key)
+
+    return _get
+
+
+SWITCHES: tuple[SunexSwitchDescription, ...] = _BASE_SWITCHES + tuple(
+    SunexSwitchDescription(
+        key=f"zone_day_{day_key}_{coil}",
+        name=f"Plan godz.-temp.: {day_pl}",
+        icon="mdi:calendar-check-outline",
+        coil_addr=coil,
+        state_key=f"zone_day_{day_key}_{coil}",
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
+        device_role="schedule",
+        value_fn=_zone_day_value(day_key),
+    )
+    for day_key, day_pl, coil in _ZONE_DAYS
 )
 
 
@@ -86,15 +169,18 @@ class SunexSwitch(SunexEntity, SwitchEntity):
     def __init__(
         self, coordinator: SunexCoordinator, description: SunexSwitchDescription
     ) -> None:
-        super().__init__(coordinator, description.key)
+        super().__init__(
+            coordinator, description.key, device_role=description.device_role
+        )
         self.entity_description = description
 
     @property
     def is_on(self) -> bool | None:
         """Return true if coil is ON."""
-        return (self.coordinator.data or {}).get("coils_key", {}).get(
-            self.entity_description.state_key
-        )
+        data = self.coordinator.data or {}
+        if self.entity_description.value_fn is not None:
+            return self.entity_description.value_fn(data)
+        return data.get("coils_key", {}).get(self.entity_description.state_key)
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn the switch on."""

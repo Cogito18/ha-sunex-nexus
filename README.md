@@ -5,7 +5,7 @@ Lokalna integracja dla **Home Assistant (Marketplace / HACS)** oraz lekki konten
 - **Zero dodatkowego sprzętu:** wykorzystuje fabryczny moduł **Elfin EW11**, który już masz w pompie.
 - **Działa równolegle z aplikacją mobilną:** **Heat Pump Pro** oraz podgląd producenta/serwisu (`m2m.sprsun.com:1886`) działają w 100% bez zmian.
 - **Brak brokera MQTT i `pymodbus`:** integracja komunikuje się bezpośrednio z `sprsun-proxy` po lokalnym HTTP JSON (`:8186`), a opcjonalnie udostępnia też serwer Modbus TCP (`:5020`).
-- **Jedno kompletne urządzenie w HA:** automatyczny podział na *Sterowanie*, *Czujniki*, *Konfiguracja* i *Diagnostyka* oraz konfiguracja z poziomu UI (*Config Flow*).
+- **Trzy powiązane urządzenia w HA (`via_device`):** główne urządzenie (*Sterowanie*, *Czujniki*, *Konfiguracja użytkownika `U00–U14`*, *Diagnostyka*), podrzędne **`(Serwis)`** z nastawami serwisowymi i instalatorskimi oraz **`(Harmonogramy)`** do zegara i harmonogramów pracy (`M03` / `Cl01–Cl08`), plus konfiguracja z poziomu UI (*Config Flow*).
 
 ---
 
@@ -134,7 +134,7 @@ Skopiuj folder `custom_components/sunex_nexus/` do `/config/custom_components/su
 | **Falownik Power+ i osprzęt** | **Włączone domyślnie:** Moc sprężarki w kW (`H[333]`), Prędkość w Hz (`H[205]`), Pompa obiegowa PWM w % (`H[198]`)<br>**Domyślnie wyłączone:** Napięcie silnika w V (`H[334]`), Prąd sprężarki w A (`H[335]`), Żądana wydajność w % (`H[203]`), Wydajność w % (`H[204]`), Wentylator PWM w % (`H[197]`), Wentylator 1/2 zadane w rpm (`H[199]`, `H[201]`), Wentylator 1/2 w rpm (`H[200]`, `H[202]`) |
 | **Stany binarne** | **Włączone domyślnie:** Praca sprężarki (`DI 179`), Pompa obiegowa (`DI 178`), Wentylator (`DI 180`), Odszranianie (`DI 237`), Zawór 3D: CO (`DI 11`), Grzałka elektryczna (`DI 12`), Grzałka obudowy (`DI 9`)<br>**Domyślnie wyłączone:** Grzałka karteru (`DI 10`), Przepływ wody (`not DI 1`), Jednostka WŁ/WYŁ (`DI 0`), Zawór 4D (`DI 7`), Wejście SG-Ready (`not DI 4`), Wejście EVU (`not DI 187`) |
 
-### Nastawy (Konfiguracja)
+### Konfiguracja użytkownika (urządzenie główne — menu `U00–U14`)
 | Encja | Rejestr | Zakres / Opcje | Domyślnie |
 | :--- | :---: | :--- | :---: |
 | **Krzywa CO: punkty `Y1–Y4` (temp. zad.)** | `H[291]`, `H[292]`, `H[293]`, `H[337]` | `20–55 °C` (krok `0,5 °C`) | Włączone |
@@ -142,25 +142,51 @@ Skopiuj folder `custom_components/sunex_nexus/` do `/config/custom_components/su
 | **Krzywa CWU: punkty `Y1–Y4` (temp. zad.)** | `H[294]`, `H[295]`, `H[296]`, `H[338]` | `35–55 °C` (krok `0,5 °C`) | Włączone |
 | **Krzywa CWU: punkty `X1–X4` (temp. zewn.)** | `H[284]–H[287]` | `-30..40 °C` (krok `0,5 °C`) | Włączone |
 | **Krzywa chłodzenia: `X1–X4` / `Y1–Y4`** | `H[276]–H[279]`, `H[336]`, `H[288]–H[290]` | `0–50 °C` / `7–30 °C` (krok `0,5 °C`) | Wyłączone |
-| **Limit maks. CO** | `H[1]` | `25–60 °C` (krok `1 °C`) | Wyłączona |
-| **Nastawa chłodzenia** | `H[2]` | `7–30 °C` (krok `0,5 °C`) | Wyłączona |
-| **Histereza start / stop CO** | `H[6]`, `H[7]` | `1–15 °C` / `0–10 °C` (krok `0,5 °C`) | Wyłączone |
-| **Histereza start / stop CWU** | `H[4]`, `H[5]` | `1–15 °C` / `0–10 °C` (krok `0,5 °C`) | Wyłączone |
-| **Delta temp. pompy obiegowej** | `H[15]` | `2–15 °C` (krok `0,5 °C`) | Wyłączona |
-| **Tryb pompy obiegowej** | `H[11]` | Zawsze / Na żądanie / Interwał | Wyłączona |
-| **Grzałka wspomagająca** | `H[323]` | Wyłączona / CWU / Grzanie / CWU + Grzanie / Osobno | Wyłączona |
-| **Temp. załączenia grzałki** | `H[14]` | `-25..15 °C` (krok `1 °C`) | Wyłączona |
-| **Opóźnienie załączenia grzałki** | `H[13]` | `0–120 min` (krok `1 min`) | Wyłączona |
-| **Regulator PID: `Kp` / `Ti` / `Td`** | `H[8]`, `H[9]`, `H[10]` | `0,5–50 °C` / `0–999 s` | Wyłączone |
-| **Auto grzanie/chłodz.: przełącznik / Temp. zewn. / Histereza** | `Coil 52`, `H[297]`, `H[298]` | WŁ/WYŁ, `5–40 °C`, `0,5–15 °C` | Wyłączone |
-| **Harmonogram tygodniowy / godz.-temp.** | `Coil 38`, `Coil 39` | WŁ/WYŁ wbudowanych harmonogramów Carel | Wyłączone |
-| **Harmonogram sterylizacji (dzień, start, koniec, temp.)** | `H[473]`, `H[474]–H[477]`, `H[471..472]` | Pn–Nd, `00:00–23:59`, `30–70 °C` (`float32`) | Wyłączone |
+| **Limit maks. CO** (`U01`) | `H[1]` | `25–60 °C` (krok `1 °C`) | Wyłączona |
+| **Nastawa chłodzenia** (`U01`) | `H[2]` | `7–30 °C` (krok `0,5 °C`) | Wyłączona |
+| **Histereza start / stop CO** (`U03`) | `H[6]`, `H[7]` | `1–15 °C` / `0–10 °C` (krok `0,5 °C`) | Wyłączone |
+| **Histereza start / stop CWU** (`U02`) | `H[4]`, `H[5]` | `1–15 °C` / `0–10 °C` (krok `0,5 °C`) | Wyłączone |
+| **Delta temp. pompy obiegowej** (`U08`) | `H[15]` | `2–15 °C` (krok `0,5 °C`) | Wyłączona |
+| **Tryb pompy obiegowej** (`U05`) | `H[11]` | Zawsze / Na żądanie / Interwał | Wyłączona |
+| **Pompa obiegowa: automatyczna** (`U05`) | `Coil 47` | WŁ/WYŁ | Wyłączona |
+| **Grzałka wspomagająca** (`U06`) | `H[323]` | Wyłączona / CWU / Grzanie / CWU + Grzanie / Osobno | Wyłączona |
+| **Zezwolenie: grzałka karteru/obudowy** (`U06`) | `Coil 1` | WŁ/WYŁ | Wyłączona |
+| **Auto Start po zaniku zasilania** (`U09`) | `Coil 2` | WŁ/WYŁ | Wyłączona |
+| **Temp. załączenia grzałki** (`U07`) | `H[14]` | `-25..15 °C` (krok `1 °C`) | Wyłączona |
+| **Opóźnienie załączenia grzałki** (`U07`) | `H[13]` | `0–120 min` (krok `1 min`) | Wyłączona |
+| **Regulator PID: `Kp` / `Ti` / `Td`** (`U04`) | `H[8]`, `H[9]`, `H[10]` | `0,5–50 °C` / `0–999 s` | Wyłączone |
+| **Auto grzanie/chłodz.: przełącznik / Temp. zewn. / Histereza** (`U10`) | `Coil 52`, `H[297]`, `H[298]` | WŁ/WYŁ, `5–40 °C`, `0,5–15 °C` | Wyłączone |
+| **Harmonogram sterylizacji (dzień, start, koniec, temp.)** (`U14`) | `H[473]`, `H[474]–H[477]`, `H[471..472]` | Pn–Nd, `00:00–23:59`, `30–70 °C` (`float32`) | Wyłączone |
+
+### Harmonogramy i zegar (urządzenie podrzędne `(Harmonogramy)` — menu `M03` / `Cl01–Cl08`)
+| Encja | Typ | Rejestr | Opis / Zakres | Domyślnie |
+| :--- | :--- | :---: | :--- | :---: |
+| **Zegar sterownika** (`Cl01`) | `sensor` | `H[182]–H[187]` | Data i godzina w formacie `YYYY-MM-DD HH:MM` (atrybut: dzień tygodnia) | Włączona |
+| **Synchronizuj zegar z HA** (`Cl01`) | `button` | `H[182]–H[187]`, `Coil 43` | Zapisuje lokalny czas Home Assistant do sterownika (`FC 16` + zatwierdzenie) | Włączona |
+| **Plan tygodniowy** (`Cl02`) | `switch` | `Coil 38` | Włączenie/wyłączenie harmonogramu czasowego WŁ/WYŁ | Włączona |
+| **Plan godz.-temp.** (`Cl02`) | `switch` | `Coil 39` | Włączenie/wyłączenie stref czasowo-temperaturowych | Włączona |
+| **Plan 1: Poniedziałek..Niedziela WŁ./WYŁ.** (`Cl03`) | `time` (14 encji) | `H[218]–H[245]` | Godzina i minuta załączenia/wyłączenia w Planie 1 (`FC 16`) | Wyłączone |
+| **Plan 2: Poniedziałek..Niedziela WŁ./WYŁ.** | `time` (14 encji) | `H[432]–H[459]` | Drugi przedział WŁ/WYŁ w tygodniu (`FC 16`) | Wyłączone |
+| **Plan godz.-temp.: Poniedziałek..Niedziela** | `switch` (7 encji) | `Coil 78–84` | Aktywacja zmian nastaw w wybranych dniach tygodnia | Wyłączone |
+| **Strefa 1–6: czas startu** (`Cl05–Cl08` + rozsz.) | `time` (6 encji) | `H[246]–H[259]`, `H[551]`, `H[556]` | Godzina aktywacji strefy (`1–4` podstawowe + `5–6` rozszerzone) | Wyłączone |
+| **Strefa 1–6: temp. grzania / chłodz. / CWU / maks. moc** | `number` (24 encje) | `H[248]–H[261]`, `H[547]–H[566]` | Nastawy temperatur (`-99..99 °C`) i limitu mocy (`0–100 %`) w strefie | Wyłączone |
+
+### Konfiguracja serwisowa (urządzenie podrzędne `(Serwis)` — menu `Df01+` / instalator)
+| Encja | Rejestr | Zakres / Opcje | Domyślnie |
+| :--- | :---: | :--- | :---: |
+| **Odszranianie ręczne** | `Coil 105` | Przycisk (`button`) | Wyłączona |
+| **Ochrona przed zamarzaniem: 1. / 2. stopień** | `Coil 53`, `Coil 54` | WŁ/WYŁ | Wyłączone |
+| **Pompa obiegowa: prędkości i interwał** | `H[33]`, `H[35]`, `H[36]`, `H[299]` | Start / maks. / min. (`0–100 %`), interwał (`0–60 min`) | Wyłączone |
+| **Tryb nocny: maks. prędkości** | `H[263]`, `H[264]` | Sprężarka (`30–120 Hz`), wentylator (`200–900 rpm`) | Wyłączone |
+| **Odszranianie (14 nastaw)** | `H[81]–H[94]` | Temp. startu/końca/zewn., ΔT, prędkości, czasy, interwały, kapanie | Wyłączone |
+| **Limity bezpieczeństwa i kalibracja czujników** | `H[28]–H[30]`, `H[72]–H[73]`, `H[300]`, `H[301]`, `H[307]` | Limity ΔT / temp. zasilania / nastaw oraz korekty czujników | Wyłączone |
+| **Limity maks. prędkości sprężarki wg temp. zewn.** | `H[265]–H[275]`, `H[460]–H[465]` | 6 przedziałów CO, 6 przedziałów CWU, 5 przedziałów chłodzenia (`0–80 Hz`) | Wyłączone |
 
 ### Diagnostyka
 - **Włączona domyślnie:** **Połączenie EW11** (`binary_sensor`).
-- **Domyślnie wyłączone:** **Zawór EEV 1** w krokach (`H[207]`), **Status EEV** (`H[209]`), **Zabezpieczenie EEV** (`H[210]`), **Wiek danych** (`s`), **Odebrane ramki**.
+- **Domyślnie wyłączone:** **Zawór EEV 1 / EEV 2** w krokach (`H[207]`, `H[309]`), **Status EEV** (`H[209]`), **Zabezpieczenie EEV** (`H[210]`), **Napięcie szyny DC** (`H[390]`), **Tryb Smart Grid** (`H[355]`), **Terminal pompy DO8** (`DI 183`), **Ograniczenia ΔT / temp. zasilania** (`DI 184–186`), **Wiek danych** (`s`), **Odebrane ramki**.
 
-Pełna mapa wszystkich 813 rejestrów Carel znajduje się w [`docs/carel_registers.md`](docs/carel_registers.md).
+Pełna mapa wszystkich 813 rejestrów Carel znajduje się w [`docs/carel_registers.md`](docs/carel_registers.md), a polska instrukcja użytkownika pompy w [`docs/instrukcja_sunex_nexus_split.pdf`](docs/instrukcja_sunex_nexus_split.pdf).
 
 ---
 

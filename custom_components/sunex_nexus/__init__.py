@@ -83,6 +83,12 @@ class SunexCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         """Write a Modbus holding register via sprsun-proxy."""
         await self._async_write({"type": "holding", "addr": addr, "value": int(value)})
 
+    async def async_write_holding_multi(self, addr: int, values: list[int]) -> None:
+        """Write consecutive Modbus holding registers via sprsun-proxy."""
+        await self._async_write(
+            {"type": "holding_multi", "addr": addr, "values": [int(v) for v in values]}
+        )
+
     async def async_write_float32(self, addr: int, value: float) -> None:
         """Write an IEEE-754 float32 pair of holding registers via sprsun-proxy."""
         await self._async_write({"type": "float32", "addr": addr, "value": float(value)})

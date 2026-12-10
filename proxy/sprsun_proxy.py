@@ -276,6 +276,27 @@ class State:
         schedule_refresh(2.0)
         return True
 
+    def write_holding_multi(self, addr: int, values: list[int]) -> bool:
+        """Send Modbus FC 16 write-multiple-registers frame to EW11 and update cache."""
+        if not (0 <= addr <= 65535):
+            raise ValueError(f"Invalid register address: {addr}")
+        if not (1 <= len(values) <= 32) or addr + len(values) > 65536:
+            raise ValueError(f"Invalid register count {len(values)} at addr {addr}")
+        if len(values) == 1:
+            return self.write_holding(addr, values[0])
+        raw_vals = [int(v) & 0xFFFF for v in values]
+        payload = b"".join(struct.pack(">H", v) for v in raw_vals)
+        frame = with_crc(
+            struct.pack(">BBHHB", 1, 16, addr, len(raw_vals), len(raw_vals) * 2) + payload
+        )
+        if not self.send_to_ew11(frame):
+            return False
+        with self.lock:
+            for k, v in enumerate(raw_vals):
+                self.holding[addr + k] = v
+        schedule_refresh(2.0)
+        return True
+
     def _f32_auto_unlocked(
         self, reg: int, valid_min: float = 10.0, valid_max: float = 90.0
     ) -> tuple[str | None, float | None]:
@@ -494,12 +515,15 @@ class State:
                     "fan2_rpm_202": self.u16(202),
                     "pump_pwm_pct_198": round(self.u16(198) / 10, 1),
                     "eev1_steps_207": self.u16(207),
+                    "eev2_steps_309": self.u16(309),
+                    "dc_bus_voltage_390": self.u16(390),
                 },
                 "status": {
                     "unit_status_217": self.u16(217),
                     "active_mode_215": self.u16(215),
                     "eev_status_209": self.u16(209),
                     "eev_protection_210": self.u16(210),
+                    "sg_mode_355": self.s16(355),
                 },
                 "setpoints": {
                     "mode_0": self.u16(0),
@@ -528,6 +552,51 @@ class State:
                     "sterilization_end_hour_476": self.u16(476),
                     "sterilization_end_min_477": self.u16(477),
                     "float32_word_order": order,
+                    "pump_start_speed_33": round(self.s16(33) / 10, 1),
+                    "pump_max_speed_35": round(self.s16(35) / 10, 1),
+                    "pump_min_speed_36": round(self.s16(36) / 10, 1),
+                    "pump_start_interval_299": self.u16(299),
+                    "night_comp_max_hz_263": round(self.s16(263) / 10, 1),
+                    "night_fan_max_rpm_264": round(self.s16(264) / 10, 1),
+                    "defrost_comp_hz_81": round(self.s16(81) / 10, 1),
+                    "defrost_pump_pct_82": round(self.s16(82) / 10, 1),
+                    "defrost_start_temp_83": round(self.s16(83) / 10, 1),
+                    "defrost_end_temp_84": round(self.s16(84) / 10, 1),
+                    "defrost_amb_temp_85": round(self.s16(85) / 10, 1),
+                    "defrost_delta_t_86": round(self.s16(86) / 10, 1),
+                    "defrost_delay_min_87": self.u16(87),
+                    "defrost_min_time_88": self.u16(88),
+                    "defrost_max_time_89": self.u16(89),
+                    "defrost_interval_min_90": self.u16(90),
+                    "defrost_auto_every_min_91": self.u16(91),
+                    "defrost_start_sec_92": self.u16(92),
+                    "defrost_stop_sec_93": self.u16(93),
+                    "defrost_dripping_sec_94": self.u16(94),
+                    "limit_delta_t_28": round(self.s16(28) / 10, 1),
+                    "limit_outlet_low_29": round(self.s16(29) / 10, 1),
+                    "limit_outlet_high_30": round(self.s16(30) / 10, 1),
+                    "cool_min_temp_72": round(self.s16(72) / 10, 1),
+                    "heat_max_temp_73": round(self.s16(73) / 10, 1),
+                    "return_temp_corr_300": round(self.s16(300) / 10, 1),
+                    "supply_temp_corr_301": round(self.s16(301) / 10, 1),
+                    "dhw_temp_corr_307": round(self.s16(307) / 10, 1),
+                    "co_max_hz_gt9_270": round(self.s16(270) / 10, 1),
+                    "co_max_hz_4_9_265": round(self.s16(265) / 10, 1),
+                    "co_max_hz_m3_4_266": round(self.s16(266) / 10, 1),
+                    "co_max_hz_m9_m3_267": round(self.s16(267) / 10, 1),
+                    "co_max_hz_m15_m9_268": round(self.s16(268) / 10, 1),
+                    "co_max_hz_le_m15_269": round(self.s16(269) / 10, 1),
+                    "cwu_max_hz_gt9_465": round(self.s16(465) / 10, 1),
+                    "cwu_max_hz_4_9_460": round(self.s16(460) / 10, 1),
+                    "cwu_max_hz_m3_4_461": round(self.s16(461) / 10, 1),
+                    "cwu_max_hz_m9_m3_462": round(self.s16(462) / 10, 1),
+                    "cwu_max_hz_m15_m9_463": round(self.s16(463) / 10, 1),
+                    "cwu_max_hz_le_m15_464": round(self.s16(464) / 10, 1),
+                    "cool_max_hz_le26_275": round(self.s16(275) / 10, 1),
+                    "cool_max_hz_26_30_274": round(self.s16(274) / 10, 1),
+                    "cool_max_hz_30_33_273": round(self.s16(273) / 10, 1),
+                    "cool_max_hz_33_38_272": round(self.s16(272) / 10, 1),
+                    "cool_max_hz_gt38_271": round(self.s16(271) / 10, 1),
                     "co_curve_x_280_281_282_283": [
                         round(self.s16(280) / 10, 1),
                         round(self.s16(281) / 10, 1),
@@ -566,13 +635,113 @@ class State:
                     ],
                 },
                 "coils_key": {
+                    "crank_chassis_heater_en_1": bool(self.coils.get(1, 0)),
+                    "auto_start_2": bool(self.coils.get(2, 0)),
                     "schedule_onoff_38": bool(self.coils.get(38, 0)),
                     "schedule_setpoint_39": bool(self.coils.get(39, 0)),
                     "power_40": bool(self.coils.get(40, 0)),
                     "alarm_reset_41": bool(self.coils.get(41, 0)),
+                    "pump_auto_47": bool(self.coils.get(47, 0)),
                     "auto_switch_52": bool(self.coils.get(52, 0)),
+                    "antifreeze_1_53": bool(self.coils.get(53, 0)),
+                    "antifreeze_2_54": bool(self.coils.get(54, 0)),
                     "manual_defrost_105": bool(self.coils.get(105, 0)),
                     "sterilization_109": bool(self.coils.get(109, 0)),
+                },
+                "schedules": {
+                    "clock_182_187": {
+                        "year": self.u16(182),
+                        "month": self.u16(183),
+                        "day": self.u16(184),
+                        "hour": self.u16(185),
+                        "minute": self.u16(186),
+                        "weekday": self.u16(187),
+                    },
+                    "weekly_1": {
+                        "mon_on": [self.u16(218), self.u16(219)],
+                        "tue_on": [self.u16(220), self.u16(221)],
+                        "wed_on": [self.u16(222), self.u16(223)],
+                        "thu_on": [self.u16(224), self.u16(225)],
+                        "fri_on": [self.u16(226), self.u16(227)],
+                        "sat_on": [self.u16(228), self.u16(229)],
+                        "sun_on": [self.u16(230), self.u16(231)],
+                        "mon_off": [self.u16(232), self.u16(233)],
+                        "tue_off": [self.u16(234), self.u16(235)],
+                        "wed_off": [self.u16(236), self.u16(237)],
+                        "thu_off": [self.u16(238), self.u16(239)],
+                        "fri_off": [self.u16(240), self.u16(241)],
+                        "sat_off": [self.u16(242), self.u16(243)],
+                        "sun_off": [self.u16(244), self.u16(245)],
+                    },
+                    "weekly_2": {
+                        "mon_on": [self.u16(432), self.u16(433)],
+                        "tue_on": [self.u16(434), self.u16(435)],
+                        "wed_on": [self.u16(436), self.u16(437)],
+                        "thu_on": [self.u16(438), self.u16(439)],
+                        "fri_on": [self.u16(440), self.u16(441)],
+                        "sat_on": [self.u16(442), self.u16(443)],
+                        "sun_on": [self.u16(444), self.u16(445)],
+                        "mon_off": [self.u16(446), self.u16(447)],
+                        "tue_off": [self.u16(448), self.u16(449)],
+                        "wed_off": [self.u16(450), self.u16(451)],
+                        "thu_off": [self.u16(452), self.u16(453)],
+                        "fri_off": [self.u16(454), self.u16(455)],
+                        "sat_off": [self.u16(456), self.u16(457)],
+                        "sun_off": [self.u16(458), self.u16(459)],
+                    },
+                    "zone_days_78_84": {
+                        "mon": bool(self.coils.get(78, 0)),
+                        "tue": bool(self.coils.get(79, 0)),
+                        "wed": bool(self.coils.get(80, 0)),
+                        "thu": bool(self.coils.get(81, 0)),
+                        "fri": bool(self.coils.get(82, 0)),
+                        "sat": bool(self.coils.get(83, 0)),
+                        "sun": bool(self.coils.get(84, 0)),
+                    },
+                    "zones": {
+                        "1": {
+                            "time": [self.u16(246), self.u16(247)],
+                            "cool_c": round(self.s16(248) / 10, 1),
+                            "heat_c": round(self.s16(249) / 10, 1),
+                            "dhw_c": round(self.s16(547) / 10, 1),
+                            "max_speed_pct": round(self.s16(561) / 10, 1),
+                        },
+                        "2": {
+                            "time": [self.u16(250), self.u16(251)],
+                            "cool_c": round(self.s16(252) / 10, 1),
+                            "heat_c": round(self.s16(253) / 10, 1),
+                            "dhw_c": round(self.s16(548) / 10, 1),
+                            "max_speed_pct": round(self.s16(562) / 10, 1),
+                        },
+                        "3": {
+                            "time": [self.u16(254), self.u16(255)],
+                            "cool_c": round(self.s16(256) / 10, 1),
+                            "heat_c": round(self.s16(257) / 10, 1),
+                            "dhw_c": round(self.s16(549) / 10, 1),
+                            "max_speed_pct": round(self.s16(563) / 10, 1),
+                        },
+                        "4": {
+                            "time": [self.u16(258), self.u16(259)],
+                            "cool_c": round(self.s16(260) / 10, 1),
+                            "heat_c": round(self.s16(261) / 10, 1),
+                            "dhw_c": round(self.s16(550) / 10, 1),
+                            "max_speed_pct": round(self.s16(564) / 10, 1),
+                        },
+                        "5": {
+                            "time": [self.u16(551), self.u16(552)],
+                            "cool_c": round(self.s16(553) / 10, 1),
+                            "heat_c": round(self.s16(554) / 10, 1),
+                            "dhw_c": round(self.s16(555) / 10, 1),
+                            "max_speed_pct": round(self.s16(565) / 10, 1),
+                        },
+                        "6": {
+                            "time": [self.u16(556), self.u16(557)],
+                            "cool_c": round(self.s16(558) / 10, 1),
+                            "heat_c": round(self.s16(559) / 10, 1),
+                            "dhw_c": round(self.s16(560) / 10, 1),
+                            "max_speed_pct": round(self.s16(566) / 10, 1),
+                        },
+                    },
                 },
                 "binary_states": {
                     "unit_on_0": bool(self.inputs.get(0, 0)),
@@ -587,6 +756,10 @@ class State:
                     "pump_178": bool(self.inputs.get(178, 0)),
                     "compressor_179": bool(self.inputs.get(179, 0)),
                     "fan_180": bool(self.inputs.get(180, 0)),
+                    "terminal_pump_183": bool(self.inputs.get(183, 0)),
+                    "limit_delta_t_184": bool(self.inputs.get(184, 0)),
+                    "limit_low_outlet_185": bool(self.inputs.get(185, 0)),
+                    "limit_high_outlet_186": bool(self.inputs.get(186, 0)),
                     "evu_signal_187": (not bool(self.inputs[187])) if 187 in self.inputs else None,
                     "defrost_237": bool(self.inputs.get(237, 0)),
                 },
@@ -953,7 +1126,7 @@ class StatusHandler(http.server.BaseHTTPRequestHandler):
         self._send_json(200, STATE.summary())
 
     def do_POST(self):
-        """Handle POST /write with JSON payload {"type": "coil"|"holding"|"float32", "addr": int, "value": bool|int|float}."""
+        """Handle POST /write with JSON payload {"type": "coil"|"holding"|"holding_multi"|"float32", "addr": int, ...}."""
         if self.path.split("?")[0] != "/write":
             self._send_json(400, {"ok": False, "error": "Unsupported path, expected /write"})
             return
@@ -999,6 +1172,28 @@ class StatusHandler(http.server.BaseHTTPRequestHandler):
             self._send_json(200, {"ok": True, "type": "holding", "addr": addr, "value": value})
             return
 
+        if wtype == "holding_multi":
+            values = req.get("values")
+            if (
+                not isinstance(values, list)
+                or not (1 <= len(values) <= 32)
+                or addr + len(values) > 65536
+                or any(not isinstance(v, int) or isinstance(v, bool) for v in values)
+            ):
+                self._send_json(
+                    400,
+                    {"ok": False, "error": "Invalid 'values' for holding_multi (expected list of 1..32 ints)"},
+                )
+                return
+            print(f"[HTTP WRITE] type=holding_multi addr={addr} values={values}", flush=True)
+            if not STATE.write_holding_multi(addr, values):
+                self._send_json(503, {"ok": False, "error": "EW11 disconnected"})
+                return
+            self._send_json(
+                200, {"ok": True, "type": "holding_multi", "addr": addr, "values": values}
+            )
+            return
+
         if wtype == "float32":
             if not isinstance(value, (int, float)) or isinstance(value, bool):
                 self._send_json(400, {"ok": False, "error": "Invalid 'value' for float32 (expected number)"})
@@ -1012,7 +1207,10 @@ class StatusHandler(http.server.BaseHTTPRequestHandler):
             self._send_json(200, {"ok": True, "type": "float32", "addr": addr, "value": val_float})
             return
 
-        self._send_json(400, {"ok": False, "error": "Invalid 'type' (expected 'coil', 'holding', or 'float32')"})
+        self._send_json(
+            400,
+            {"ok": False, "error": "Invalid 'type' (expected 'coil', 'holding', 'holding_multi', or 'float32')"},
+        )
 
     def log_message(self, fmt, *args):
         return

@@ -33,7 +33,9 @@ from .const import (
     ACTIVE_MODE_MAP,
     EEV_PROTECTION_MAP,
     EEV_STATUS_MAP,
+    SG_MODE_MAP,
     UNIT_STATUS_MAP,
+    WEEKDAY_MAP,
 )
 from .entity import SunexEntity
 
@@ -44,6 +46,7 @@ class SunexSensorDescription(SensorEntityDescription):
 
     value_fn: Callable[[dict[str, Any]], Any]
     extra_state_attributes_fn: Callable[[dict[str, Any]], dict[str, Any] | None] | None = None
+    device_role: str = "main"
 
 
 def _active_alarms_state(data: dict[str, Any]) -> str | None:
@@ -59,6 +62,38 @@ def _active_alarms_state(data: dict[str, Any]) -> str | None:
 def _active_alarms_attrs(data: dict[str, Any]) -> dict[str, Any]:
     addrs, labels = extract_active_alarms(data)
     return {"count": len(addrs), "di_addrs": addrs, "alarms": labels}
+
+
+def _clock_state(data: dict[str, Any]) -> str | None:
+    c = data.get("schedules", {}).get("clock_182_187")
+    if not isinstance(c, dict):
+        return None
+    year, month, day = c.get("year"), c.get("month"), c.get("day")
+    hour, minute = c.get("hour"), c.get("minute")
+    if (
+        isinstance(year, int)
+        and isinstance(month, int)
+        and isinstance(day, int)
+        and isinstance(hour, int)
+        and isinstance(minute, int)
+        and 1 <= month <= 12
+        and 1 <= day <= 31
+        and 0 <= hour <= 23
+        and 0 <= minute <= 59
+    ):
+        return f"20{year:02d}-{month:02d}-{day:02d} {hour:02d}:{minute:02d}"
+    return None
+
+
+def _clock_attrs(data: dict[str, Any]) -> dict[str, Any] | None:
+    c = data.get("schedules", {}).get("clock_182_187")
+    if not isinstance(c, dict):
+        return None
+    weekday = c.get("weekday")
+    return {
+        "weekday": WEEKDAY_MAP.get(weekday),
+        "raw_weekday": weekday,
+    }
 
 
 SENSORS: tuple[SunexSensorDescription, ...] = (
@@ -321,6 +356,36 @@ SENSORS: tuple[SunexSensorDescription, ...] = (
         value_fn=lambda d: d.get("power_plus", {}).get("eev1_steps_207"),
     ),
     SunexSensorDescription(
+        key="eev2_steps_309",
+        name="Zawór EEV 2",
+        icon="mdi:valve",
+        native_unit_of_measurement="kroki",
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        value_fn=lambda d: d.get("power_plus", {}).get("eev2_steps_309"),
+    ),
+    SunexSensorDescription(
+        key="dc_bus_voltage_390",
+        name="Napięcie szyny DC",
+        device_class=SensorDeviceClass.VOLTAGE,
+        native_unit_of_measurement=UnitOfElectricPotential.VOLT,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        value_fn=lambda d: d.get("power_plus", {}).get("dc_bus_voltage_390"),
+    ),
+    SunexSensorDescription(
+        key="sg_mode_355",
+        name="Tryb Smart Grid",
+        device_class=SensorDeviceClass.ENUM,
+        options=list(SG_MODE_MAP.values()),
+        icon="mdi:transmission-tower",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        value_fn=lambda d: SG_MODE_MAP.get(d.get("status", {}).get("sg_mode_355")),
+    ),
+    SunexSensorDescription(
         key="eev_status_209",
         name="Status EEV",
         device_class=SensorDeviceClass.ENUM,
@@ -359,6 +424,15 @@ SENSORS: tuple[SunexSensorDescription, ...] = (
         entity_registry_enabled_default=False,
         value_fn=lambda d: d.get("snapshots"),
     ),
+    SunexSensorDescription(
+        key="clock_182_187",
+        name="Zegar sterownika",
+        icon="mdi:clock-outline",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        device_role="schedule",
+        value_fn=lambda d: _clock_state(d),
+        extra_state_attributes_fn=lambda d: _clock_attrs(d),
+    ),
 )
 
 
@@ -380,7 +454,9 @@ class SunexSensor(SunexEntity, SensorEntity):
     def __init__(
         self, coordinator: SunexCoordinator, description: SunexSensorDescription
     ) -> None:
-        super().__init__(coordinator, description.key)
+        super().__init__(
+            coordinator, description.key, device_role=description.device_role
+        )
         self.entity_description = description
 
     @property
