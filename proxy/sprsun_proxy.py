@@ -8,6 +8,7 @@ import socket
 import struct
 import threading
 import time
+import urllib.parse
 
 UPSTREAM_HOST = os.getenv("UPSTREAM_HOST", "m2m.sprsun.com")
 UPSTREAM_PORT = int(os.getenv("UPSTREAM_PORT", "1886"))
@@ -230,7 +231,12 @@ class State:
         self.coils = {}
         self.inputs = {}
         self.holding = {}
+        self.snapshot_blocks = []
         self.float32_word_order = None
+        self.probe_lock = threading.Lock()
+        self.probe_expect = None
+        self.probe_event = threading.Event()
+        self.probe_resp = None
 
     def send_to_ew11(self, data: bytes) -> bool:
         """Send raw bytes to the connected EW11 client."""
@@ -348,6 +354,7 @@ class State:
 
             pos = 0
             new_coils, new_inputs, new_holding = {}, {}, {}
+            new_blocks = []
             blocks_ok = 0
             complete = False
             bad_frame = False
@@ -383,6 +390,7 @@ class State:
                 elif fc == 3:
                     for k in range(cnt):
                         new_holding[addr + k] = struct.unpack(">H", payload[2 * k : 2 * k + 2])[0]
+                new_blocks.append({"idx": idx, "fc": fc, "start": addr, "count": cnt, "end": addr + cnt - 1})
                 blocks_ok += 1
                 pos = end
                 if idx == 8:
@@ -396,9 +404,15 @@ class State:
                     self.coils.update(new_coils)
                     self.inputs.update(new_inputs)
                     self.holding.update(new_holding)
+                    self.snapshot_blocks = new_blocks
                     self.last_snapshot_ts = time.time()
                     self.snapshots += 1
                     snap_no = self.snapshots
+                if snap_no == 1:
+                    blocks_desc = ", ".join(
+                        f"#{b['idx']}:FC{b['fc']}[{b['start']}..{b['end']}]" for b in new_blocks
+                    )
+                    print(f"[SNAPSHOT BLOCKS] {blocks_desc}", flush=True)
                 if old_in:
                     in_diff = {k: (old_in.get(k), v) for k, v in new_inputs.items() if old_in.get(k) != v}
                     if in_diff:
@@ -586,6 +600,128 @@ class State:
                 "coils_active": sorted(k for k, v in self.coils.items() if v),
             }
 
+    def debug_info(self) -> dict:
+        """Return snapshot block ranges and raw diagnostic registers."""
+        with self.lock:
+            return {
+                "ew11_connected": self.ew11_sock is not None,
+                "snapshots": self.snapshots,
+                "snapshot_blocks": list(self.snapshot_blocks),
+                "counts": {
+                    "coils": len(self.coils),
+                    "inputs": len(self.inputs),
+                    "holding": len(self.holding),
+                },
+                "holding_364_371": {str(a): self.holding.get(a) for a in range(364, 372)},
+                "holding_471_472": {
+                    "471": self.holding.get(471),
+                    "472": self.holding.get(472),
+                    "float32_word_order": self.float32_word_order,
+                },
+            }
+
+    def try_capture_probe(self, data: bytes) -> bool:
+        """Capture an active /probe Modbus RTU response before forwarding upstream."""
+        with self.lock:
+            expect = self.probe_expect
+        if expect is None or data.startswith(SNAPSHOT_HDR):
+            return False
+        exp_fc, exp_byte_len = expect
+        matched = False
+        if (
+            len(data) == 5 + exp_byte_len
+            and data[0] == 1
+            and data[1] == exp_fc
+            and data[2] == exp_byte_len
+            and crc16(data[:-2]) == struct.unpack("<H", data[-2:])[0]
+        ):
+            matched = True
+        elif (
+            len(data) == 5
+            and data[0] == 1
+            and data[1] == (exp_fc | 0x80)
+            and crc16(data[:-2]) == struct.unpack("<H", data[-2:])[0]
+        ):
+            matched = True
+        if not matched:
+            return False
+        with self.lock:
+            if self.probe_expect is None:
+                return False
+            self.probe_resp = data
+            self.probe_expect = None
+            self.probe_event.set()
+        return True
+
+    def probe_read(self, fc: int, addr: int, cnt: int, timeout: float = 3.0) -> dict:
+        """Send a read-only Modbus RTU request via EW11 and decode the Carel reply."""
+        if fc not in (1, 2, 3, 4):
+            raise ValueError("fc must be 1, 2, 3, or 4")
+        if not (0 <= addr <= 65535):
+            raise ValueError("addr must be 0..65535")
+        if not (1 <= cnt <= 32):
+            raise ValueError("cnt must be 1..32")
+
+        expected_byte_len = (cnt + 7) // 8 if fc in (1, 2) else cnt * 2
+        req = with_crc(struct.pack(">BBHH", 1, fc, addr, cnt))
+
+        with self.probe_lock:
+            with self.lock:
+                self.probe_resp = None
+                self.probe_event.clear()
+                self.probe_expect = (fc, expected_byte_len)
+            try:
+                if not self.send_to_ew11(req):
+                    return {"ok": False, "error": "EW11 disconnected"}
+                if not self.probe_event.wait(timeout):
+                    return {
+                        "ok": False,
+                        "req_hex": req.hex(" "),
+                        "error": "Timeout waiting for Carel response (EW11 may not forward raw reads or register is unsupported)",
+                    }
+                with self.lock:
+                    resp = self.probe_resp
+            finally:
+                with self.lock:
+                    self.probe_expect = None
+
+        if not resp:
+            return {"ok": False, "req_hex": req.hex(" "), "error": "Empty response"}
+        if resp[1] == (fc | 0x80):
+            return {
+                "ok": False,
+                "req_hex": req.hex(" "),
+                "modbus_exception": resp[2],
+                "raw_hex": resp.hex(" "),
+            }
+
+        payload = resp[3:-2]
+        out: dict = {
+            "ok": True,
+            "fc": fc,
+            "addr": addr,
+            "cnt": cnt,
+            "req_hex": req.hex(" "),
+            "raw_hex": resp.hex(" "),
+        }
+        if fc in (1, 2):
+            out["bits"] = {str(addr + k): (payload[k // 8] >> (k % 8)) & 1 for k in range(cnt)}
+        else:
+            u16_vals = [struct.unpack(">H", payload[2 * k : 2 * k + 2])[0] for k in range(cnt)]
+            s16_vals = [v - 65536 if v >= 32768 else v for v in u16_vals]
+            out["u16"] = {str(addr + k): v for k, v in enumerate(u16_vals)}
+            out["s16"] = {str(addr + k): v for k, v in enumerate(s16_vals)}
+            if cnt >= 2 and cnt % 2 == 0:
+                out["u32_cdab"] = {
+                    str(addr + k): struct.unpack(">I", struct.pack(">HH", u16_vals[k + 1], u16_vals[k]))[0]
+                    for k in range(0, cnt, 2)
+                }
+                out["u32_abcd"] = {
+                    str(addr + k): struct.unpack(">I", struct.pack(">HH", u16_vals[k], u16_vals[k + 1]))[0]
+                    for k in range(0, cnt, 2)
+                }
+        return out
+
 
 STATE = State()
 
@@ -616,6 +752,8 @@ def handle_ew11(client: socket.socket, addr):
                 data = client.recv(512)
                 if not data:
                     break
+                if STATE.try_capture_probe(data):
+                    continue
                 upstream.sendall(data)
                 buf.extend(data)
                 STATE.parse_stream(buf)
@@ -788,7 +926,30 @@ class StatusHandler(http.server.BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
-        """Return live state JSON summary."""
+        """Return live state JSON summary, /debug snapshot block info, or /probe live Modbus read."""
+        parsed = urllib.parse.urlsplit(self.path)
+        path = parsed.path
+        if path == "/debug":
+            self._send_json(200, STATE.debug_info())
+            return
+        if path == "/probe":
+            qs = urllib.parse.parse_qs(parsed.query)
+            try:
+                fc = int(qs.get("fc", ["3"])[0])
+                if "addr" not in qs:
+                    raise ValueError("Missing required query parameter 'addr'")
+                addr = int(qs["addr"][0])
+                cnt = int(qs.get("cnt", ["1"])[0])
+                timeout = max(0.5, min(8.0, float(qs.get("timeout", ["3.0"])[0])))
+                if fc not in (1, 2, 3, 4) or not (0 <= addr <= 65535) or not (1 <= cnt <= 32):
+                    raise ValueError("Expected fc in {1,2,3,4}, addr in 0..65535, cnt in 1..32")
+            except ValueError as e:
+                self._send_json(400, {"ok": False, "error": str(e)})
+                return
+            res = STATE.probe_read(fc, addr, cnt, timeout=timeout)
+            code = 200 if res.get("ok") or "modbus_exception" in res else 503
+            self._send_json(code, res)
+            return
         self._send_json(200, STATE.summary())
 
     def do_POST(self):
