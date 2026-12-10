@@ -3,3 +3,6 @@ __pycache__/
 .DS_Store
 .env
 zdjęcia_pc/
+aplikacja/
+sprsun_cloud_dump*.json
+tools/

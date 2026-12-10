@@ -17,6 +17,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import SunexCoordinator
+from .alarms import extract_active_alarms
 from .entity import SunexEntity
 
 
@@ -25,6 +26,37 @@ class SunexBinaryDescription(BinarySensorEntityDescription):
     """Describes a Sunex S14 EVI binary sensor."""
 
     value_fn: Callable[[dict[str, Any]], bool | None]
+    extra_state_attributes_fn: Callable[[dict[str, Any]], dict[str, Any] | None] | None = None
+
+
+def _get_compressor_state(data: dict[str, Any]) -> bool | None:
+    bs = data.get("binary_states", {})
+    if "compressor_179" in bs:
+        return bs.get("compressor_179")
+    if data.get("snapshots", 0) > 0 and isinstance(data.get("inputs_active"), list):
+        return 179 in data["inputs_active"]
+    return None
+
+
+def _get_flow_state(data: dict[str, Any]) -> bool | None:
+    bs = data.get("binary_states", {})
+    if "flow_1" in bs:
+        return bs.get("flow_1")
+    if data.get("snapshots", 0) > 0 and isinstance(data.get("inputs_active"), list):
+        return 1 not in data["inputs_active"]
+    return None
+
+
+def _get_alarm_state(data: dict[str, Any]) -> bool | None:
+    if not data:
+        return None
+    addrs, _ = extract_active_alarms(data)
+    return bool(addrs)
+
+
+def _get_alarm_attrs(data: dict[str, Any]) -> dict[str, Any]:
+    addrs, labels = extract_active_alarms(data)
+    return {"count": len(addrs), "di_addrs": addrs, "alarms": labels}
 
 
 BINARY_SENSORS: tuple[SunexBinaryDescription, ...] = (
@@ -32,13 +64,52 @@ BINARY_SENSORS: tuple[SunexBinaryDescription, ...] = (
         key="compressor_6",
         name="Praca sprężarki",
         device_class=BinarySensorDeviceClass.RUNNING,
-        value_fn=lambda d: d.get("binary_states", {}).get("compressor_6"),
+        value_fn=_get_compressor_state,
+    ),
+    SunexBinaryDescription(
+        key="pump_178",
+        name="Pompa obiegowa",
+        device_class=BinarySensorDeviceClass.RUNNING,
+        icon="mdi:pump",
+        value_fn=lambda d: d.get("binary_states", {}).get("pump_178"),
+    ),
+    SunexBinaryDescription(
+        key="fan_180",
+        name="Wentylator",
+        device_class=BinarySensorDeviceClass.RUNNING,
+        icon="mdi:fan",
+        value_fn=lambda d: d.get("binary_states", {}).get("fan_180"),
+    ),
+    SunexBinaryDescription(
+        key="defrost_237",
+        name="Odszranianie",
+        icon="mdi:snowflake-melt",
+        value_fn=lambda d: d.get("binary_states", {}).get("defrost_237"),
     ),
     SunexBinaryDescription(
         key="valve_3way_co_11",
         name="Zawór 3D: CO",
         icon="mdi:valve",
         value_fn=lambda d: d.get("binary_states", {}).get("valve_3way_co_11"),
+    ),
+    SunexBinaryDescription(
+        key="electric_heater_12",
+        name="Grzałka elektryczna",
+        device_class=BinarySensorDeviceClass.HEAT,
+        value_fn=lambda d: d.get("binary_states", {}).get("electric_heater_12"),
+    ),
+    SunexBinaryDescription(
+        key="chassis_heater_9",
+        name="Grzałka obudowy",
+        device_class=BinarySensorDeviceClass.HEAT,
+        value_fn=lambda d: d.get("binary_states", {}).get("chassis_heater_9"),
+    ),
+    SunexBinaryDescription(
+        key="alarm_active",
+        name="Alarm",
+        device_class=BinarySensorDeviceClass.PROBLEM,
+        value_fn=_get_alarm_state,
+        extra_state_attributes_fn=_get_alarm_attrs,
     ),
     SunexBinaryDescription(
         key="crankcase_heater_10",
@@ -52,7 +123,39 @@ BINARY_SENSORS: tuple[SunexBinaryDescription, ...] = (
         name="Przepływ wody",
         device_class=BinarySensorDeviceClass.MOVING,
         entity_registry_enabled_default=False,
-        value_fn=lambda d: d.get("binary_states", {}).get("flow_0"),
+        value_fn=_get_flow_state,
+    ),
+    SunexBinaryDescription(
+        key="unit_on_0",
+        name="Jednostka WŁ/WYŁ",
+        device_class=BinarySensorDeviceClass.RUNNING,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        value_fn=lambda d: d.get("binary_states", {}).get("unit_on_0"),
+    ),
+    SunexBinaryDescription(
+        key="valve_4way_7",
+        name="Zawór 4D",
+        icon="mdi:valve",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        value_fn=lambda d: d.get("binary_states", {}).get("valve_4way_7"),
+    ),
+    SunexBinaryDescription(
+        key="sg_signal_4",
+        name="Wejście SG-Ready",
+        icon="mdi:transmission-tower",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        value_fn=lambda d: d.get("binary_states", {}).get("sg_signal_4"),
+    ),
+    SunexBinaryDescription(
+        key="evu_signal_187",
+        name="Wejście EVU",
+        icon="mdi:transmission-tower-off",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        value_fn=lambda d: d.get("binary_states", {}).get("evu_signal_187"),
     ),
     SunexBinaryDescription(
         key="ew11_connected",
@@ -89,3 +192,10 @@ class SunexBinarySensor(SunexEntity, BinarySensorEntity):
     def is_on(self) -> bool | None:
         """Return true if the binary sensor is active."""
         return self.entity_description.value_fn(self.coordinator.data or {})
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        """Return optional extra state attributes from coordinator data."""
+        if self.entity_description.extra_state_attributes_fn is None:
+            return None
+        return self.entity_description.extra_state_attributes_fn(self.coordinator.data or {})

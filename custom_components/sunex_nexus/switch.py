@@ -7,6 +7,7 @@ from typing import Any
 
 from homeassistant.components.switch import SwitchEntity, SwitchEntityDescription
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
@@ -36,6 +37,33 @@ SWITCHES: tuple[SunexSwitchDescription, ...] = (
         icon="mdi:water-boiler-auto",
         coil_addr=109,
         state_key="sterilization_109",
+    ),
+    SunexSwitchDescription(
+        key="schedule_onoff_38",
+        name="Plan tygodniowy",
+        icon="mdi:calendar-clock",
+        coil_addr=38,
+        state_key="schedule_onoff_38",
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
+    ),
+    SunexSwitchDescription(
+        key="schedule_setpoint_39",
+        name="Plan godz.-temp.",
+        icon="mdi:calendar-edit",
+        coil_addr=39,
+        state_key="schedule_setpoint_39",
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
+    ),
+    SunexSwitchDescription(
+        key="auto_switch_52",
+        name="Auto przełączanie grzanie/chłodz.",
+        icon="mdi:sun-snowflake-variant",
+        coil_addr=52,
+        state_key="auto_switch_52",
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
     ),
 )
 

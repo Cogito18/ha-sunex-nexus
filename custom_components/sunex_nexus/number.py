@@ -28,6 +28,7 @@ class SunexNumberDescription(NumberEntityDescription):
     reg_addr: int
     value_fn: Callable[[dict[str, Any]], float | None]
     scale: float = 10.0
+    write_type: str = "holding"
 
 
 def _curve_point(key: str, idx: int) -> Callable[[dict[str, Any]], float | None]:
@@ -560,6 +561,78 @@ NUMBERS: tuple[SunexNumberDescription, ...] = (
         entity_registry_enabled_default=False,
         value_fn=lambda d: d.get("setpoints", {}).get("auto_switch_diff_298"),
     ),
+    SunexNumberDescription(
+        key="sterilization_end_temp_471",
+        name="Sterylizacja: temp. końca",
+        reg_addr=471,
+        native_min_value=30.0,
+        native_max_value=70.0,
+        native_step=1.0,
+        scale=1.0,
+        write_type="float32",
+        device_class=NumberDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        mode=NumberMode.BOX,
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
+        value_fn=lambda d: d.get("setpoints", {}).get("sterilization_end_temp_471"),
+    ),
+    SunexNumberDescription(
+        key="sterilization_start_hour_474",
+        name="Sterylizacja: godzina startu",
+        reg_addr=474,
+        native_min_value=0,
+        native_max_value=23,
+        native_step=1,
+        scale=1.0,
+        native_unit_of_measurement=UnitOfTime.HOURS,
+        mode=NumberMode.BOX,
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
+        value_fn=lambda d: d.get("setpoints", {}).get("sterilization_start_hour_474"),
+    ),
+    SunexNumberDescription(
+        key="sterilization_start_min_475",
+        name="Sterylizacja: minuta startu",
+        reg_addr=475,
+        native_min_value=0,
+        native_max_value=59,
+        native_step=1,
+        scale=1.0,
+        native_unit_of_measurement=UnitOfTime.MINUTES,
+        mode=NumberMode.BOX,
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
+        value_fn=lambda d: d.get("setpoints", {}).get("sterilization_start_min_475"),
+    ),
+    SunexNumberDescription(
+        key="sterilization_end_hour_476",
+        name="Sterylizacja: godzina końca",
+        reg_addr=476,
+        native_min_value=0,
+        native_max_value=23,
+        native_step=1,
+        scale=1.0,
+        native_unit_of_measurement=UnitOfTime.HOURS,
+        mode=NumberMode.BOX,
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
+        value_fn=lambda d: d.get("setpoints", {}).get("sterilization_end_hour_476"),
+    ),
+    SunexNumberDescription(
+        key="sterilization_end_min_477",
+        name="Sterylizacja: minuta końca",
+        reg_addr=477,
+        native_min_value=0,
+        native_max_value=59,
+        native_step=1,
+        scale=1.0,
+        native_unit_of_measurement=UnitOfTime.MINUTES,
+        mode=NumberMode.BOX,
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
+        value_fn=lambda d: d.get("setpoints", {}).get("sterilization_end_min_477"),
+    ),
 )
 
 
@@ -590,7 +663,12 @@ class SunexNumber(SunexEntity, NumberEntity):
         return self.entity_description.value_fn(self.coordinator.data or {})
 
     async def async_set_native_value(self, value: float) -> None:
-        """Write updated scaled setpoint to Carel holding register."""
+        """Write updated setpoint to Carel holding register(s)."""
+        if self.entity_description.write_type == "float32":
+            await self.coordinator.async_write_float32(
+                self.entity_description.reg_addr, float(value)
+            )
+            return
         await self.coordinator.async_write_holding(
             self.entity_description.reg_addr,
             int(round(value * self.entity_description.scale)),

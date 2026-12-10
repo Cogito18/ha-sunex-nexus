@@ -119,19 +119,23 @@ Skopiuj folder `custom_components/sunex_nexus/` do `/config/custom_components/su
 | :--- | :--- | :---: | :--- |
 | **Pompa ciepła** | `switch` | `Coil 40` | Włączenie / wyłączenie pompy (Standby) |
 | **Tryb pracy** | `select` | `H[0]` | `0`: Chłodzenie, `1`: Grzanie, `2`: CWU, `3`: CWU + Chłodzenie, `4`: CWU + Grzanie |
+| **Tryb wentylatora** | `select` | `H[12]` | `0`: Turbo, `1`: Cichy, `2`: EKO, `3`: HI-COP |
 | **Sterylizacja CWU** | `switch` | `Coil 109` | Jednorazowe uruchomienie / zatrzymanie dezynfekcji termicznej |
+| **Reset alarmu** | `button` | `Coil 41` | Kasowanie aktywnego alarmu (`AlrmResByBms`) |
+| **Odszranianie ręczne** *(domyślnie wyłączona)* | `button` | `Coil 105` | Ręczne wyzwolenie cyklu odszraniania |
 | **CWU** | `climate` | `H[3]` / `H[195]` | Termostat CWU (`35–55 °C`) |
 
 ### Podgląd parametrów (Czujniki i czujniki binarne)
 | Kategoria | Encje |
 | :--- | :--- |
+| **Status i alarmy** | **Włączone domyślnie:** Status jednostki (`H[217]` — Włączona, Alarm, Ochrona przed zamarzaniem, Sterylizacja itd.), Aktualny tryb (`H[215]` — Chłodzenie / Grzanie / CWU), Alarm (`binary_sensor` z aktywnymi kodami `DI 13..239`), Aktywne alarmy (`sensor` tekstowy z listą kodów `ALxxx`) |
 | **Temperatury CO / CWU** | Powrót CO (`H[188]`), Zasilanie CO (`H[189]`), ΔT CO (`Zasilanie − Powrót`), Zadana pogodowa CO (`H[488]`), CWU (`H[195]`), Temperatura zewnętrzna (`H[190]`) |
-| **Obieg chłodniczy** *(domyślnie wyłączone)* | Tłoczenie sprężarki (`H[191]`), Ssanie (`H[192]`), Parownik (`H[196]`), Temp. nasycenia parowania (`H[206]`), Ciśnienie tłoczenia (`H[193]`), Ciśnienie ssania (`H[194]`) |
+| **Obieg chłodniczy** *(domyślnie wyłączone)* | Tłoczenie sprężarki (`H[191]`), Ssanie (`H[192]`), Parownik (`H[196]`), Temp. nasycenia parowania (`H[206]`), Przegrzanie na sprężaniu (`H[208]`), Przegrzanie na ssaniu (`H[211]`), Ciśnienie tłoczenia (`H[193]`), Ciśnienie ssania (`H[194]`) |
 | **Falownik Power+ i osprzęt** | **Włączone domyślnie:** Moc sprężarki w kW (`H[333]`), Prędkość w Hz (`H[205]`), Pompa obiegowa PWM w % (`H[198]`)<br>**Domyślnie wyłączone:** Napięcie silnika w V (`H[334]`), Prąd sprężarki w A (`H[335]`), Żądana wydajność w % (`H[203]`), Wydajność w % (`H[204]`), Wentylator PWM w % (`H[197]`), Wentylator 1/2 zadane w rpm (`H[199]`, `H[201]`), Wentylator 1/2 w rpm (`H[200]`, `H[202]`) |
-| **Stany binarne** | **Włączone domyślnie:** Praca sprężarki (`DI 6`), Zawór 3D: CO (`DI 11`)<br>**Domyślnie wyłączone:** Grzałka karteru (`DI 10`), Przepływ wody (`DI 0`) |
+| **Stany binarne** | **Włączone domyślnie:** Praca sprężarki (`DI 179`), Pompa obiegowa (`DI 178`), Wentylator (`DI 180`), Odszranianie (`DI 237`), Zawór 3D: CO (`DI 11`), Grzałka elektryczna (`DI 12`), Grzałka obudowy (`DI 9`)<br>**Domyślnie wyłączone:** Grzałka karteru (`DI 10`), Przepływ wody (`not DI 1`), Jednostka WŁ/WYŁ (`DI 0`), Zawór 4D (`DI 7`), Wejście SG-Ready (`not DI 4`), Wejście EVU (`not DI 187`) |
 
 ### Nastawy (Konfiguracja)
-| Encja | Rejestr | Zakres | Domyślnie |
+| Encja | Rejestr | Zakres / Opcje | Domyślnie |
 | :--- | :---: | :--- | :---: |
 | **Krzywa CO: `-15°C` / `-5°C` / `+7°C` / `+18°C`** | `H[291]`, `H[292]`, `H[293]`, `H[337]` | `20–55 °C` (krok `0,5 °C`) | Włączone |
 | **Krzywa CO: punkty `X1–X4` (temp. zewn.)** | `H[280]–H[283]` | `-30..35 °C` (krok `0,5 °C`) | Włączone |
@@ -143,14 +147,20 @@ Skopiuj folder `custom_components/sunex_nexus/` do `/config/custom_components/su
 | **Histereza start / stop CO** | `H[6]`, `H[7]` | `1–15 °C` / `0–10 °C` (krok `0,5 °C`) | Wyłączone |
 | **Histereza start / stop CWU** | `H[4]`, `H[5]` | `1–15 °C` / `0–10 °C` (krok `0,5 °C`) | Wyłączone |
 | **Delta temp. pompy obiegowej** | `H[15]` | `2–15 °C` (krok `0,5 °C`) | Wyłączona |
+| **Tryb pompy obiegowej** | `H[11]` | Zawsze / Na żądanie / Interwał | Wyłączona |
+| **Grzałka wspomagająca** | `H[323]` | Wyłączona / CWU / Grzanie / CWU + Grzanie / Osobno | Wyłączona |
 | **Temp. załączenia grzałki** | `H[14]` | `-25..15 °C` (krok `1 °C`) | Wyłączona |
 | **Opóźnienie załączenia grzałki** | `H[13]` | `0–120 min` (krok `1 min`) | Wyłączona |
 | **Regulator PID: `Kp` / `Ti` / `Td`** | `H[8]`, `H[9]`, `H[10]` | `0,5–50 °C` / `0–999 s` | Wyłączone |
-| **Auto grzanie/chłodz.: Temp. zewn. / Histereza** | `H[297]`, `H[298]` | `5–40 °C` / `0,5–15 °C` (krok `0,5 °C`) | Wyłączone |
+| **Auto grzanie/chłodz.: przełącznik / Temp. zewn. / Histereza** | `Coil 52`, `H[297]`, `H[298]` | WŁ/WYŁ, `5–40 °C`, `0,5–15 °C` | Wyłączone |
+| **Harmonogram tygodniowy / godz.-temp.** | `Coil 38`, `Coil 39` | WŁ/WYŁ wbudowanych harmonogramów Carel | Wyłączone |
+| **Harmonogram sterylizacji (dzień, start, koniec, temp.)** | `H[473]`, `H[474]–H[477]`, `H[471..472]` | Pn–Nd, `00:00–23:59`, `30–70 °C` (`float32`) | Wyłączone |
 
 ### Diagnostyka
 - **Włączona domyślnie:** **Połączenie EW11** (`binary_sensor`).
-- **Domyślnie wyłączone:** **Zawór EEV 1 / EEV 2** w krokach (`H[207]`, `H[208]`), **Wiek danych** (`s`), **Odebrane ramki**.
+- **Domyślnie wyłączone:** **Zawór EEV 1** w krokach (`H[207]`), **Status EEV** (`H[209]`), **Zabezpieczenie EEV** (`H[210]`), **Wiek danych** (`s`), **Odebrane ramki**.
+
+Pełna mapa wszystkich 813 rejestrów Carel znajduje się w [`docs/carel_registers.md`](docs/carel_registers.md).
 
 ---
 

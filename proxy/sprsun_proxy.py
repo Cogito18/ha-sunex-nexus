@@ -2,6 +2,7 @@
 
 import http.server
 import json
+import math
 import os
 import socket
 import struct
@@ -34,6 +35,186 @@ def with_crc(pdu: bytes) -> bytes:
     return pdu + struct.pack("<H", crc16(pdu))
 
 
+ALARM_LABELS: dict[int, str] = {
+    13: "AL001 Pamięć alarmu zapełniona",
+    14: "AL002 Błąd zapisu pamięci",
+    15: "AL003 Czujnik Temp. Powrotu",
+    16: "AL004 Czujnik Temp. Zasilania",
+    17: "AL005 Czujnik Temp. Zewnętrznej",
+    18: "AL006 Temperatura skraplacza",
+    19: "AL007 Czujnik Przepływu wody",
+    20: "AL008 Alarm czujnika faz",
+    21: "AL009 Ostrzeżenie Godziny Pracy",
+    22: "AL010 Ostrzeżenie Godziny Pracy Pompy Obiegowej",
+    23: "AL011 Ostrzeżenie Godziny Pracy Sprężarki",
+    24: "AL012 Ostrzeżenie Godziny Pracy Wentylatora",
+    25: "AL013 Niskie przegrz. - Zawór.A",
+    26: "AL014 Niskie przegrz. - Zawór.B",
+    27: "AL015 LOP - Vlv.A",
+    28: "AL016 LOP - Vlv.B",
+    29: "AL017 MOP - Vlv.A",
+    30: "AL018 MOP - Vlv.B",
+    31: "AL019 Błąd napęd. Zawór.A",
+    32: "AL020 Błąd napęd. Zawór.B",
+    33: "AL021 Niska temp. ssan. Zawór.A",
+    34: "AL022 Niska temp.ssan. Zawór.B",
+    35: "AL023 Wys.Temp Skrapl",
+    36: "AL024 Błąd sondy S1",
+    37: "AL025 Błąd sondy S2",
+    38: "AL026 Błąd sondy S3",
+    39: "AL027 Błąd sondy S4",
+    40: "AL028 Rozładowanie Akumulatora",
+    41: "AL029 EEPROM Alarm",
+    42: "AL030 Niepełne zamknięcie EVD",
+    43: "AL031 Awaryjne zamknięcie EVD",
+    44: "AL032 FW niekompatybilne EVD",
+    45: "AL033 Błąd konfiguracji EVD",
+    46: "AL034 EVD Napęd offline",
+    47: "AL035 BLDC-alarm:Za wys. Rozn.Cisn.",
+    48: "AL036 BLDC-alarm:Wył sprężarka",
+    49: "AL037 BLCD Alarm: Błąd transmisji",
+    50: "AL038 BLCD Alarm: Nieudane uruchomienie",
+    51: "AL039 BLCD Alarm: Błąd uruchamiania",
+    52: "AL040 BLCD Alarm: Niska różnica ciśnień",
+    53: "AL041 BLCD Alarm: Za wysoka temp czynnika",
+    54: "AL042 Ramka: Za wysoka wydajność Sprężarki",
+    55: "AL043 Ramka: Za wysokie ciśnienie sprężania",
+    56: "AL044 Ramka: Za wysoki prąd",
+    57: "AL045 Ramka: Za wysokie ciśnienie ssania",
+    58: "AL046 Ramka: Za niska wydajność Sprężarki",
+    59: "AL047 Ramka: Za niska Różnica ciśnień",
+    60: "AL048 Ramka: Za niskie ciśnienie sprężania",
+    61: "AL049 Ramka: Za niskie ciśnienie ssania",
+    62: "AL050 Ramka: Za wysoka temperatura sprężania",
+    63: "AL051 Zasilanie+ Alarm: 01-Za duży prąd",
+    64: "AL052 Zasilanie+ Alarm: 02-przeciążenie silnika",
+    65: "AL053 Zasilanie+ Alarm: 03: DCbus za wysokie napięcie",
+    66: "AL054 Zasilanie+ Alarm: 04: DCbus za niskie napięcie",
+    67: "AL055 Zasilanie+ Alarm: 05: Za wysoka temp. napędu",
+    68: "AL056 Zasilanie+ Alarm: 06: Za niska temp. napędu",
+    69: "AL057 Zasilanie+ Alarm: 07: Za duży prąd HW",
+    70: "AL058 Zasilanie+ Alarm: 08: Za wysoka temp. silnika",
+    71: "AL059 Zasilanie+ Alarm: 09: Błąd modulu IGBT",
+    72: "AL060 Zasilanie+ Alarm: 10: Błąd płyty głównej",
+    73: "AL061 Zasilanie+ Alarm: 11: domyślne parametry",
+    74: "AL062 Zasilanie+ Alarm: 12: DCbus zakłócenia",
+    75: "AL063 Zasilanie+ Alarm: 13: Brak komunikacji",
+    76: "AL064 Zasilanie+ Alarm: 14: Błąd termistora",
+    77: "AL065 Zasilanie+ Alarm: 15: Błąd autoregulacji",
+    78: "AL066 Zasilanie+ Alarm: 16:  Brak napędu",
+    79: "AL067 Zasilanie+ Alarm: 17: Błąd fazy silnika",
+    80: "AL068 Zasilanie+ Alarm: 18: Błąd wentylatora",
+    81: "AL069 Zasilanie+ Alarm: 19: Błąd Prędkości",
+    82: "AL070 Zasilanie+ Alarm: 20: Błąd modulu PFC",
+    83: "AL071 Zasilanie+ Alarm: 21: Za wysokie napięcie PFC",
+    84: "AL072 Zasilanie+ Alarm: 22: Za niskie napięcie PFC",
+    85: "AL073 Zasilanie+ Alarm: 23: Błąd STO",
+    86: "AL074 Zasilanie+ Alarm: 24: Błąd STO",
+    87: "AL075 Zasilanie+ Alarm: 25: Brak uziemienia",
+    88: "AL076 Zasilanie+ Alarm: 26: Błąd wewnetrzny 1",
+    89: "AL077 Zasilanie+ Alarm: 27:  Błąd wewnetrzny 2",
+    90: "AL078 Zasilanie+ Alarm: 28: przeciążenie napędu",
+    91: "AL079 Zasilanie+ Alarm: 29: Błąd bezpieczeństwa uC",
+    92: "AL080 Zasilanie+ Alarm: 98: Nieoczekiwany restart",
+    93: "AL081 Zasilanie+ Alarm: 99:  Nieoczekiwane zatrzymanie",
+    94: "AL082 Zasilanie+ alarm bezpiecz.:01 Pomiar prądu",
+    95: "AL083 Zasilanie+ alarm bezpiecz.:02 prąd niezrówn.",
+    96: "AL084 Zasilanie+ alarm bezpiecz.:03 przeciążenie",
+    97: "AL085 Zasilanie+ alarm bezpiecz.:04 Alarm STO",
+    98: "AL086 Zasilanie+ alarm bezpiecz.:05 Alarm płyty STO",
+    99: "AL087 Zasilanie+ alarm bezpiecz.:06 Brak zasilania",
+    100: "AL088 Zasilanie+ alarm bezpiecz.:07 Błąd buf polec HV",
+    101: "AL089 Zasilanie+ alarm bezpiecz.:08 Błąd grzalki HV",
+    102: "AL090 Zasilanie+ alarm bezpiecz.:09 Błąd komunikacji",
+    103: "AL091 Zasilanie+ alarm bezpiecz.:10 Zatrzym sprez.",
+    104: "AL092 Zasilanie+ alarm bezpiecz.:11 DCbus przeciaz.",
+    105: "AL093 Zasilanie+ alarm bezpiecz.:12 prąd HWF DCBus",
+    106: "AL094 Zasilanie+ alarm bezpiecz.:13 napięcie DCbus",
+    107: "AL095 Zasilanie+ alarm bezpiecz.:14 Nap. HWF DCbus",
+    108: "AL096 Zasilanie+ alarm bezpiecz.:15 napięcie wejściowe",
+    109: "AL097 Zasilanie+ alarm bezpiecz.:16 Nap. Wej. HWF",
+    110: "AL098 Zasilanie+ alarm bezpiecz.:17 DCbus zasilania",
+    111: "AL099 Zasilanie+ alarm bezpiecz.:18 HWF zasilanie",
+    112: "AL100 Zasilanie+ alarm bezpiecz.:19 NTC przekr.temp.",
+    113: "AL100 Zasilanie+ alarm bezpiecz.:20 NTC za nis.temp.",
+    114: "AL101 Zasilanie+ alarm bezpiecz.:21 Błąd NTC",
+    115: "AL103 Zasilanie+ alarm bezpiecz.:22 Synchr HWF",
+    116: "AL104 Zasilanie+ alarm bezpiecz.:23 Brak parametru",
+    117: "AL105 Zasilanie+ alarm bezpiecz.:24 Błąd FW",
+    118: "AL106 Zasilanie+ alarm bezpiecz.:25 Błąd HW",
+    119: "AL107 Zasilanie+ alarm bezpiecz.:26 zarezerwowany",
+    120: "AL108 Zasilanie+ alarm bezpiecz.:27 zarezerwowany",
+    121: "AL109 Zasilanie+ alarm bezpiecz.:28 zarezerwowany",
+    122: "AL110 Zasilanie+ alarm bezpiecz.:29 zarezerwowany",
+    123: "AL111 Zasilanie+ alarm bezpiecz.:30 zarezerwowany",
+    124: "AL112 Zasilanie+ alarm bezpiecz.:31 zarezerwowany",
+    125: "AL113 Zasilanie+ alarm bezpiecz.:32 zarezerwowany",
+    126: "AL114 Zasilanie+ alarm: Zasilanie+ niepodłączony",
+    127: "AL115 EEV alarm: Niskie przegrzanie",
+    128: "AL116 EEV alarm: LOP",
+    129: "AL117 EEV alarm: MOP",
+    130: "AL118 EEV alarm: Wysoka temp. skraplacza",
+    131: "AL119 EEV alarm: Niska temp. skraplacza",
+    132: "AL120 EEV alarm: Błąd silnika",
+    133: "AL121 EEV alarm: Samoregulacja",
+    134: "AL122 EEV alarm: Wyłaczenie bezpieczeństwa",
+    135: "AL123 EEV alarm: Różnica temperatur",
+    136: "AL124 EEV alarm: Różnica ciśnień",
+    137: "AL125 EEV alarm: Zakres parametrów",
+    138: "AL126 EEV alarm: Pozycja serwisowa",
+    139: "AL127 EEV alarm: Błąd ID Zawóru",
+    140: "AL128 Niskie ciśnienie",
+    141: "AL129 Wysokie ciśnienie",
+    142: "AL130 Błąd czujnik temp. sprężania",
+    143: "AL131 Błąd czujnik temp. ssania",
+    144: "AL132 Błąd czujnik ciśnienia sprężania",
+    145: "AL133 Błąd czujnika ciśnienia ssania",
+    146: "AL134 Błąd czujnika temperatury zbiornika cwu",
+    147: "AL135 Błąd czujnika temp. ssania EVI",
+    148: "AL136 Błąd czujnika ciśnienia EVI",
+    149: "AL137 Alarm czujnika Przepływu",
+    150: "AL138 Alarm wysoka temperatura",
+    151: "AL139 Alarm niska temperatura",
+    152: "AL140 Alarm Różnica temperatur",
+    153: "AL141 EVI alarm: Zakres parametru",
+    154: "AL142 EVI alarm: Niskie przegrzanie",
+    155: "AL143 EVI alarm: LOP",
+    156: "AL144 EVI alarm: MOP",
+    157: "AL145 EVI alarm: Wysoka temp. skraplacza",
+    158: "AL146 EVI alarm: Niskie cisn. ssania",
+    159: "AL147 EVI alarm: Błąd silnika",
+    160: "AL148 EVI alarm: Samoregulacja",
+    161: "AL149 EVI alarm: Wyłaczenie bezpieczeństwa",
+    162: "AL150 EVI alarm: Błąd pozycji serwisowej",
+    163: "AL151 EVI alarm: Błąd ID Zawóru",
+    164: "AL152 Błąd zasilania",
+    165: "AL153 Błąd Wentylatora 1",
+    166: "AL154 Błąd Wentylatora 2",
+    167: "AL155 Rozłączenie wentylatorów",
+    168: "AL165 Rozłączenie Slave1",
+    169: "AL166 Rozłączenie Master",
+    170: "AL167 Rozłączenie Slave2",
+    171: "AL168 Rozłączenie Slave3",
+    172: "AL169 Rozłączenie Slave4",
+    173: "AL170 Rozłączenie Slave5",
+    174: "AL171 Rozłączenie Slave6",
+    175: "AL172 Rozłączenie Slave7",
+    176: "AL173 Rozłączenie Slave8",
+    177: "AL174 Rozłączenie Slave9",
+    188: "Al_Offline_ElectricMeter.Active",
+    190: "Al_HeaterOverheat.Active",
+    196: "Al_AuxController_Retain.Active",
+    197: "Al_AuxController_RetainWriteError.Active",
+    198: "Al_AuxController_Prb_WaterTankPumpTemp.Active",
+    199: "Al_AuxController_Prb_FloorHeatPumpTemp.Active",
+    200: "Al_AuxController_Prb_WaterTankTemp.Active",
+    201: "Al_AuxController_Prb_SolarPumpTemp.Active",
+    202: "Al_Offline_AuxController.Active",
+    212: "Al_LowEvapTemp.Active",
+    239: "Al_LowAmbTemp.Active",
+}
+
+
 class State:
     """Thread-safe shared state holding parsed Modbus registers and EW11 connection."""
 
@@ -49,6 +230,7 @@ class State:
         self.coils = {}
         self.inputs = {}
         self.holding = {}
+        self.float32_word_order = None
 
     def send_to_ew11(self, data: bytes) -> bool:
         """Send raw bytes to the connected EW11 client."""
@@ -87,6 +269,69 @@ class State:
             self.holding[addr] = raw_val
         schedule_refresh(2.0)
         return True
+
+    def _f32_auto_unlocked(
+        self, reg: int, valid_min: float = 10.0, valid_max: float = 90.0
+    ) -> tuple[str | None, float | None]:
+        """Decode IEEE-754 float32 across reg..reg+1, auto-detecting CDAB vs ABCD."""
+        if reg not in self.holding or (reg + 1) not in self.holding:
+            return None, None
+        w0 = self.u16(reg)
+        w1 = self.u16(reg + 1)
+        cdab = struct.unpack(">f", struct.pack(">HH", w1, w0))[0]
+        abcd = struct.unpack(">f", struct.pack(">HH", w0, w1))[0]
+
+        cdab_ok = math.isfinite(cdab) and (valid_min <= cdab <= valid_max)
+        abcd_ok = math.isfinite(abcd) and (valid_min <= abcd <= valid_max)
+
+        order = self.float32_word_order
+        if order == "cdab" and cdab_ok:
+            return "cdab", cdab
+        if order == "abcd" and abcd_ok:
+            return "abcd", abcd
+
+        if cdab_ok and not abcd_ok:
+            self.float32_word_order = "cdab"
+            return "cdab", cdab
+        if abcd_ok and not cdab_ok:
+            self.float32_word_order = "abcd"
+            return "abcd", abcd
+        if cdab_ok:
+            self.float32_word_order = "cdab"
+            return "cdab", cdab
+        if abcd_ok:
+            self.float32_word_order = "abcd"
+            return "abcd", abcd
+        return None, None
+
+    def f32_auto(
+        self, reg: int, valid_min: float = 10.0, valid_max: float = 90.0
+    ) -> tuple[str | None, float | None]:
+        """Thread-safe wrapper for _f32_auto_unlocked."""
+        with self.lock:
+            return self._f32_auto_unlocked(reg, valid_min, valid_max)
+
+    def write_float32(self, addr: int, value: float) -> tuple[bool, str | None]:
+        """Send Modbus FC 16 write-multiple-registers (2 words) for an IEEE-754 float32."""
+        if not (0 <= addr <= 65534):
+            raise ValueError(f"Invalid float32 register address: {addr}")
+        with self.lock:
+            order = self.float32_word_order
+            if order is None:
+                order, _ = self._f32_auto_unlocked(471)
+        if order is None:
+            return False, "Float32 word order not yet detected from EW11 snapshot"
+
+        hi, lo = struct.unpack(">HH", struct.pack(">f", float(value)))
+        w0, w1 = (lo, hi) if order == "cdab" else (hi, lo)
+        frame = with_crc(struct.pack(">BBHHBHH", 1, 16, addr, 2, 4, w0, w1))
+        if not self.send_to_ew11(frame):
+            return False, "EW11 disconnected"
+        with self.lock:
+            self.holding[addr] = w0
+            self.holding[addr + 1] = w1
+        schedule_refresh(2.0)
+        return True, None
 
     def parse_stream(self, buf: bytearray):
         """Parse complete 9-block Modbus RTU snapshots from an incoming stream buffer."""
@@ -196,6 +441,8 @@ class State:
                 if 328 in self.holding
                 else None
             )
+            order, ster_val = self._f32_auto_unlocked(471)
+            active_alarm_dis = sorted(a for a in ALARM_LABELS if self.inputs.get(a, 0))
             return {
                 "ew11_connected": self.ew11_sock is not None,
                 "snapshots": self.snapshots,
@@ -211,6 +458,8 @@ class State:
                     "dhw_195": round(self.s16(195) / 10, 1),
                     "evaporator_196": round(self.s16(196) / 10, 1),
                     "evap_sat_206": round(self.s16(206) / 10, 1),
+                    "discharge_superheat_208": round(self.s16(208) / 10, 1),
+                    "suction_superheat_211": round(self.s16(211) / 10, 1),
                     "weather_target_co_488": round(self.s16(488) / 10, 1),
                 },
                 "pressures_bar": {
@@ -218,9 +467,9 @@ class State:
                     "suction_194": round(self.s16(194) / 10, 1),
                 },
                 "power_plus": {
-                    "power_kw_333": round(self.u16(333) / 10, 1),
+                    "power_kw_333": round(self.s16(333) / 10, 1),
                     "voltage_v_334": self.u16(334),
-                    "current_a_335": round(self.u16(335) / 10, 1),
+                    "current_a_335": round(self.s16(335) / 10, 1),
                     "comp_req_cap_pct_203": round(self.u16(203) / 10, 1),
                     "comp_cap_pct_204": round(self.u16(204) / 10, 1),
                     "comp_speed_hz_205": round(self.u16(205) / 10, 1),
@@ -231,7 +480,12 @@ class State:
                     "fan2_rpm_202": self.u16(202),
                     "pump_pwm_pct_198": round(self.u16(198) / 10, 1),
                     "eev1_steps_207": self.u16(207),
-                    "eev2_steps_208": self.u16(208),
+                },
+                "status": {
+                    "unit_status_217": self.u16(217),
+                    "active_mode_215": self.u16(215),
+                    "eev_status_209": self.u16(209),
+                    "eev_protection_210": self.u16(210),
                 },
                 "setpoints": {
                     "mode_0": self.u16(0),
@@ -245,11 +499,21 @@ class State:
                     "pid_kp_8": round(self.s16(8) / 10, 1),
                     "pid_ti_9": self.u16(9),
                     "pid_td_10": self.u16(10),
+                    "pump_mode_11": self.u16(11),
+                    "fan_mode_12": self.u16(12),
                     "heater_delay_min_13": self.u16(13),
                     "heater_start_temp_c_14": round(self.s16(14) / 10, 1),
                     "pump_delta_t_c_15": round(self.s16(15) / 10, 1),
                     "auto_switch_temp_297": round(self.s16(297) / 10, 1),
                     "auto_switch_diff_298": round(self.s16(298) / 10, 1),
+                    "aux_heat_mode_323": self.u16(323),
+                    "sterilization_end_temp_471": round(ster_val, 1) if ster_val is not None else None,
+                    "sterilization_weekday_473": self.u16(473),
+                    "sterilization_start_hour_474": self.u16(474),
+                    "sterilization_start_min_475": self.u16(475),
+                    "sterilization_end_hour_476": self.u16(476),
+                    "sterilization_end_min_477": self.u16(477),
+                    "float32_word_order": order,
                     "co_curve_x_280_281_282_283": [
                         round(self.s16(280) / 10, 1),
                         round(self.s16(281) / 10, 1),
@@ -288,14 +552,35 @@ class State:
                     ],
                 },
                 "coils_key": {
+                    "schedule_onoff_38": bool(self.coils.get(38, 0)),
+                    "schedule_setpoint_39": bool(self.coils.get(39, 0)),
                     "power_40": bool(self.coils.get(40, 0)),
+                    "alarm_reset_41": bool(self.coils.get(41, 0)),
+                    "auto_switch_52": bool(self.coils.get(52, 0)),
+                    "manual_defrost_105": bool(self.coils.get(105, 0)),
                     "sterilization_109": bool(self.coils.get(109, 0)),
                 },
                 "binary_states": {
-                    "flow_0": bool(self.inputs.get(0, 0)),
-                    "compressor_6": bool(self.inputs.get(6, 0)),
+                    "unit_on_0": bool(self.inputs.get(0, 0)),
+                    "flow_1": (not bool(self.inputs[1])) if 1 in self.inputs else None,
+                    "sg_signal_4": (not bool(self.inputs[4])) if 4 in self.inputs else None,
+                    "valve_4way_7": bool(self.inputs.get(7, 0)),
+                    "pump_relay_8": bool(self.inputs.get(8, 0)),
+                    "chassis_heater_9": bool(self.inputs.get(9, 0)),
                     "crankcase_heater_10": bool(self.inputs.get(10, 0)),
                     "valve_3way_co_11": bool(self.inputs.get(11, 0)),
+                    "electric_heater_12": bool(self.inputs.get(12, 0)),
+                    "pump_178": bool(self.inputs.get(178, 0)),
+                    "compressor_179": bool(self.inputs.get(179, 0)),
+                    "fan_180": bool(self.inputs.get(180, 0)),
+                    "evu_signal_187": (not bool(self.inputs[187])) if 187 in self.inputs else None,
+                    "defrost_237": bool(self.inputs.get(237, 0)),
+                },
+                "alarms": {
+                    "active": bool(active_alarm_dis),
+                    "count": len(active_alarm_dis),
+                    "di_addrs": active_alarm_dis,
+                    "active_labels": [ALARM_LABELS[a] for a in active_alarm_dis],
                 },
                 "inputs_active": sorted(k for k, v in self.inputs.items() if v),
                 "coils_active": sorted(k for k, v in self.coils.items() if v),
@@ -507,7 +792,7 @@ class StatusHandler(http.server.BaseHTTPRequestHandler):
         self._send_json(200, STATE.summary())
 
     def do_POST(self):
-        """Handle POST /write with JSON payload {"type": "coil"|"holding", "addr": int, "value": bool|int}."""
+        """Handle POST /write with JSON payload {"type": "coil"|"holding"|"float32", "addr": int, "value": bool|int|float}."""
         if self.path.split("?")[0] != "/write":
             self._send_json(400, {"ok": False, "error": "Unsupported path, expected /write"})
             return
@@ -553,7 +838,20 @@ class StatusHandler(http.server.BaseHTTPRequestHandler):
             self._send_json(200, {"ok": True, "type": "holding", "addr": addr, "value": value})
             return
 
-        self._send_json(400, {"ok": False, "error": "Invalid 'type' (expected 'coil' or 'holding')"})
+        if wtype == "float32":
+            if not isinstance(value, (int, float)) or isinstance(value, bool):
+                self._send_json(400, {"ok": False, "error": "Invalid 'value' for float32 (expected number)"})
+                return
+            val_float = float(value)
+            print(f"[HTTP WRITE] type=float32 addr={addr} val={val_float}", flush=True)
+            ok, err = STATE.write_float32(addr, val_float)
+            if not ok:
+                self._send_json(503, {"ok": False, "error": err or "EW11 disconnected"})
+                return
+            self._send_json(200, {"ok": True, "type": "float32", "addr": addr, "value": val_float})
+            return
+
+        self._send_json(400, {"ok": False, "error": "Invalid 'type' (expected 'coil', 'holding', or 'float32')"})
 
     def log_message(self, fmt, *args):
         return

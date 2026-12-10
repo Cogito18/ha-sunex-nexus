@@ -16,8 +16,25 @@ cards:
             name: Pompa ciepła
           - entity: select.sunex_nexus_split_evi_14_tryb_pracy
             name: Tryb pracy
+          - entity: select.sunex_nexus_split_evi_14_tryb_wentylatora
+            name: Tryb wentylatora
           - entity: switch.sunex_nexus_split_evi_14_sterylizacja_cwu
             name: Sterylizacja CWU
+          - entity: button.sunex_nexus_split_evi_14_reset_alarmu
+            name: Reset alarmu
+          # Poniższe sterowanie jest domyślnie wyłączone — odkomentuj po włączeniu na karcie urządzenia w HA:
+          # - entity: button.sunex_nexus_split_evi_14_odszranianie_reczne
+          #   name: Odszranianie ręczne
+          # - entity: select.sunex_nexus_split_evi_14_tryb_pompy_obiegowej
+          #   name: Tryb pompy obiegowej
+          # - entity: select.sunex_nexus_split_evi_14_grzalka_wspomagajaca
+          #   name: Grzałka wspomagająca
+          # - entity: switch.sunex_nexus_split_evi_14_plan_tygodniowy
+          #   name: Plan tygodniowy
+          # - entity: switch.sunex_nexus_split_evi_14_plan_godz_temp
+          #   name: Plan godz.-temp.
+          # - entity: switch.sunex_nexus_split_evi_14_auto_przelaczanie_grzanie_chlodz
+          #   name: Auto przełączanie grzanie/chłodz.
       - type: thermostat
         entity: climate.sunex_nexus_split_evi_14_cwu
         name: CWU
@@ -27,15 +44,40 @@ cards:
     title: Podgląd parametrów
     state_color: true
     entities:
+      - entity: sensor.sunex_nexus_split_evi_14_status_jednostki
+        name: Status jednostki
+      - entity: sensor.sunex_nexus_split_evi_14_aktualny_tryb
+        name: Aktualny tryb
+      - entity: binary_sensor.sunex_nexus_split_evi_14_alarm
+        name: Alarm
+      - entity: sensor.sunex_nexus_split_evi_14_aktywne_alarmy
+        name: Aktywne alarmy
+      - type: divider
       - entity: binary_sensor.sunex_nexus_split_evi_14_praca_sprezarki
         name: Praca sprężarki
+      - entity: binary_sensor.sunex_nexus_split_evi_14_pompa_obiegowa
+        name: Pompa obiegowa
+      - entity: binary_sensor.sunex_nexus_split_evi_14_wentylator
+        name: Wentylator
+      - entity: binary_sensor.sunex_nexus_split_evi_14_odszranianie
+        name: Odszranianie
       - entity: binary_sensor.sunex_nexus_split_evi_14_zawor_3d_co
         name: "Zawór 3D: CO"
+      - entity: binary_sensor.sunex_nexus_split_evi_14_grzalka_elektryczna
+        name: Grzałka elektryczna
+      - entity: binary_sensor.sunex_nexus_split_evi_14_grzalka_obudowy
+        name: Grzałka obudowy
       # Poniższe encje pomocnicze są domyślnie wyłączone — odkomentuj po włączeniu na karcie urządzenia w HA:
       # - entity: binary_sensor.sunex_nexus_split_evi_14_grzalka_karteru
       #   name: Grzałka karteru
       # - entity: binary_sensor.sunex_nexus_split_evi_14_przeplyw_wody
       #   name: Przepływ wody
+      # - entity: binary_sensor.sunex_nexus_split_evi_14_zawor_4d
+      #   name: Zawór 4D
+      # - entity: binary_sensor.sunex_nexus_split_evi_14_wejscie_sg_ready
+      #   name: Wejście SG-Ready
+      # - entity: binary_sensor.sunex_nexus_split_evi_14_wejscie_evu
+      #   name: Wejście EVU
       - type: divider
       - entity: sensor.sunex_nexus_split_evi_14_powrot_co
         name: Powrót CO
@@ -58,6 +100,10 @@ cards:
       #   name: Parownik
       # - entity: sensor.sunex_nexus_split_evi_14_temp_nasycenia_parowania
       #   name: Temp. nasycenia parowania
+      # - entity: sensor.sunex_nexus_split_evi_14_przegrzanie_na_sprezaniu
+      #   name: Przegrzanie na sprężaniu
+      # - entity: sensor.sunex_nexus_split_evi_14_przegrzanie_na_ssaniu
+      #   name: Przegrzanie na ssaniu
       - type: divider
       # - entity: sensor.sunex_nexus_split_evi_14_cisnienie_tloczenia
       #   name: Ciśnienie tłoczenia
@@ -174,3 +220,16 @@ cards:
       #   name: "Auto grzanie/chłodz.: Temp. zewn."
       # - entity: number.sunex_nexus_split_evi_14_auto_grzanie_chlodz_histereza
       #   name: "Auto grzanie/chłodz.: Histereza"
+      # - type: divider
+      # - entity: select.sunex_nexus_split_evi_14_sterylizacja_dzien_tygodnia
+      #   name: "Sterylizacja: dzień tygodnia"
+      # - entity: number.sunex_nexus_split_evi_14_sterylizacja_temp_konca
+      #   name: "Sterylizacja: temp. końca"
+      # - entity: number.sunex_nexus_split_evi_14_sterylizacja_godzina_startu
+      #   name: "Sterylizacja: godzina startu"
+      # - entity: number.sunex_nexus_split_evi_14_sterylizacja_minuta_startu
+      #   name: "Sterylizacja: minuta startu"
+      # - entity: number.sunex_nexus_split_evi_14_sterylizacja_godzina_konca
+      #   name: "Sterylizacja: godzina końca"
+      # - entity: number.sunex_nexus_split_evi_14_sterylizacja_minuta_konca
+      #   name: "Sterylizacja: minuta końca"

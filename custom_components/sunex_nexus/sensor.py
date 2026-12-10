@@ -28,6 +28,13 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import SunexCoordinator
+from .alarms import extract_active_alarms
+from .const import (
+    ACTIVE_MODE_MAP,
+    EEV_PROTECTION_MAP,
+    EEV_STATUS_MAP,
+    UNIT_STATUS_MAP,
+)
 from .entity import SunexEntity
 
 
@@ -36,9 +43,48 @@ class SunexSensorDescription(SensorEntityDescription):
     """Describes a Sunex S14 EVI sensor."""
 
     value_fn: Callable[[dict[str, Any]], Any]
+    extra_state_attributes_fn: Callable[[dict[str, Any]], dict[str, Any] | None] | None = None
+
+
+def _active_alarms_state(data: dict[str, Any]) -> str | None:
+    if not data:
+        return None
+    _, labels = extract_active_alarms(data)
+    if not labels:
+        return "Brak"
+    joined = ", ".join(labels)
+    return joined if len(joined) <= 255 else f"{joined[:252]}..."
+
+
+def _active_alarms_attrs(data: dict[str, Any]) -> dict[str, Any]:
+    addrs, labels = extract_active_alarms(data)
+    return {"count": len(addrs), "di_addrs": addrs, "alarms": labels}
 
 
 SENSORS: tuple[SunexSensorDescription, ...] = (
+    SunexSensorDescription(
+        key="unit_status_217",
+        name="Status jednostki",
+        device_class=SensorDeviceClass.ENUM,
+        options=list(UNIT_STATUS_MAP.values()),
+        icon="mdi:state-machine",
+        value_fn=lambda d: UNIT_STATUS_MAP.get(d.get("status", {}).get("unit_status_217")),
+    ),
+    SunexSensorDescription(
+        key="active_mode_215",
+        name="Aktualny tryb",
+        device_class=SensorDeviceClass.ENUM,
+        options=list(ACTIVE_MODE_MAP.values()),
+        icon="mdi:heat-pump",
+        value_fn=lambda d: ACTIVE_MODE_MAP.get(d.get("status", {}).get("active_mode_215")),
+    ),
+    SunexSensorDescription(
+        key="active_alarms",
+        name="Aktywne alarmy",
+        icon="mdi:alert-circle-outline",
+        value_fn=_active_alarms_state,
+        extra_state_attributes_fn=_active_alarms_attrs,
+    ),
     SunexSensorDescription(
         key="return_188",
         name="Powrót CO",
@@ -114,6 +160,24 @@ SENSORS: tuple[SunexSensorDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         entity_registry_enabled_default=False,
         value_fn=lambda d: d.get("temps_c", {}).get("evap_sat_206"),
+    ),
+    SunexSensorDescription(
+        key="discharge_superheat_208",
+        name="Przegrzanie na sprężaniu",
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
+        value_fn=lambda d: d.get("temps_c", {}).get("discharge_superheat_208"),
+    ),
+    SunexSensorDescription(
+        key="suction_superheat_211",
+        name="Przegrzanie na ssaniu",
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
+        value_fn=lambda d: d.get("temps_c", {}).get("suction_superheat_211"),
     ),
     SunexSensorDescription(
         key="weather_target_co_488",
@@ -257,14 +321,24 @@ SENSORS: tuple[SunexSensorDescription, ...] = (
         value_fn=lambda d: d.get("power_plus", {}).get("eev1_steps_207"),
     ),
     SunexSensorDescription(
-        key="eev2_steps_208",
-        name="Zawór EEV 2",
+        key="eev_status_209",
+        name="Status EEV",
+        device_class=SensorDeviceClass.ENUM,
+        options=list(EEV_STATUS_MAP.values()),
         icon="mdi:valve",
-        native_unit_of_measurement="kroki",
-        state_class=SensorStateClass.MEASUREMENT,
         entity_category=EntityCategory.DIAGNOSTIC,
         entity_registry_enabled_default=False,
-        value_fn=lambda d: d.get("power_plus", {}).get("eev2_steps_208"),
+        value_fn=lambda d: EEV_STATUS_MAP.get(d.get("status", {}).get("eev_status_209")),
+    ),
+    SunexSensorDescription(
+        key="eev_protection_210",
+        name="Zabezpieczenie EEV",
+        device_class=SensorDeviceClass.ENUM,
+        options=list(dict.fromkeys(EEV_PROTECTION_MAP.values())),
+        icon="mdi:shield-alert-outline",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        value_fn=lambda d: EEV_PROTECTION_MAP.get(d.get("status", {}).get("eev_protection_210")),
     ),
     SunexSensorDescription(
         key="age_seconds",
@@ -313,3 +387,10 @@ class SunexSensor(SunexEntity, SensorEntity):
     def native_value(self) -> Any:
         """Return the sensor value from coordinator data."""
         return self.entity_description.value_fn(self.coordinator.data or {})
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        """Return optional extra state attributes from coordinator data."""
+        if self.entity_description.extra_state_attributes_fn is None:
+            return None
+        return self.entity_description.extra_state_attributes_fn(self.coordinator.data or {})

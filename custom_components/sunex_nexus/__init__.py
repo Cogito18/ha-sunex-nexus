@@ -83,6 +83,10 @@ class SunexCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         """Write a Modbus holding register via sprsun-proxy."""
         await self._async_write({"type": "holding", "addr": addr, "value": int(value)})
 
+    async def async_write_float32(self, addr: int, value: float) -> None:
+        """Write an IEEE-754 float32 pair of holding registers via sprsun-proxy."""
+        await self._async_write({"type": "float32", "addr": addr, "value": float(value)})
+
 
 async def _async_update_listener(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """Reload integration when options are updated."""
