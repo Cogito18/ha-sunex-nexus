@@ -137,9 +137,9 @@ Skopiuj folder `custom_components/sunex_nexus/` do `/config/custom_components/su
 ### Nastawy (Konfiguracja)
 | Encja | Rejestr | Zakres / Opcje | Domyślnie |
 | :--- | :---: | :--- | :---: |
-| **Krzywa CO: `-15°C` / `-5°C` / `+7°C` / `+18°C`** | `H[291]`, `H[292]`, `H[293]`, `H[337]` | `20–55 °C` (krok `0,5 °C`) | Włączone |
+| **Krzywa CO: punkty `Y1–Y4` (temp. zad.)** | `H[291]`, `H[292]`, `H[293]`, `H[337]` | `20–55 °C` (krok `0,5 °C`) | Włączone |
 | **Krzywa CO: punkty `X1–X4` (temp. zewn.)** | `H[280]–H[283]` | `-30..35 °C` (krok `0,5 °C`) | Włączone |
-| **Krzywa CWU: `0°C` / `+10°C` / `+20°C` / `+30°C`** | `H[294]`, `H[295]`, `H[296]`, `H[338]` | `35–55 °C` (krok `0,5 °C`) | Włączone |
+| **Krzywa CWU: punkty `Y1–Y4` (temp. zad.)** | `H[294]`, `H[295]`, `H[296]`, `H[338]` | `35–55 °C` (krok `0,5 °C`) | Włączone |
 | **Krzywa CWU: punkty `X1–X4` (temp. zewn.)** | `H[284]–H[287]` | `-30..40 °C` (krok `0,5 °C`) | Włączone |
 | **Krzywa chłodzenia: `X1–X4` / `Y1–Y4`** | `H[276]–H[279]`, `H[336]`, `H[288]–H[290]` | `0–50 °C` / `7–30 °C` (krok `0,5 °C`) | Wyłączone |
 | **Limit maks. CO** | `H[1]` | `25–60 °C` (krok `1 °C`) | Wyłączona |

@@ -44,7 +44,7 @@ def _curve_point(key: str, idx: int) -> Callable[[dict[str, Any]], float | None]
 NUMBERS: tuple[SunexNumberDescription, ...] = (
     SunexNumberDescription(
         key="co_curve_m15",
-        name="Krzywa CO: -15°C",
+        name="Krzywa CO: Y1 (temp. zad.)",
         reg_addr=291,
         native_min_value=25.0,
         native_max_value=55.0,
@@ -57,7 +57,7 @@ NUMBERS: tuple[SunexNumberDescription, ...] = (
     ),
     SunexNumberDescription(
         key="co_curve_m5",
-        name="Krzywa CO: -5°C",
+        name="Krzywa CO: Y2 (temp. zad.)",
         reg_addr=292,
         native_min_value=25.0,
         native_max_value=55.0,
@@ -70,7 +70,7 @@ NUMBERS: tuple[SunexNumberDescription, ...] = (
     ),
     SunexNumberDescription(
         key="co_curve_p7",
-        name="Krzywa CO: +7°C",
+        name="Krzywa CO: Y3 (temp. zad.)",
         reg_addr=293,
         native_min_value=25.0,
         native_max_value=55.0,
@@ -83,7 +83,7 @@ NUMBERS: tuple[SunexNumberDescription, ...] = (
     ),
     SunexNumberDescription(
         key="co_curve_p18",
-        name="Krzywa CO: +18°C",
+        name="Krzywa CO: Y4 (temp. zad.)",
         reg_addr=337,
         native_min_value=20.0,
         native_max_value=50.0,
@@ -148,7 +148,7 @@ NUMBERS: tuple[SunexNumberDescription, ...] = (
     ),
     SunexNumberDescription(
         key="cwu_curve_0",
-        name="Krzywa CWU: 0°C",
+        name="Krzywa CWU: Y1 (temp. zad.)",
         reg_addr=294,
         native_min_value=35.0,
         native_max_value=55.0,
@@ -161,7 +161,7 @@ NUMBERS: tuple[SunexNumberDescription, ...] = (
     ),
     SunexNumberDescription(
         key="cwu_curve_p10",
-        name="Krzywa CWU: +10°C",
+        name="Krzywa CWU: Y2 (temp. zad.)",
         reg_addr=295,
         native_min_value=35.0,
         native_max_value=55.0,
@@ -174,7 +174,7 @@ NUMBERS: tuple[SunexNumberDescription, ...] = (
     ),
     SunexNumberDescription(
         key="cwu_curve_p20",
-        name="Krzywa CWU: +20°C",
+        name="Krzywa CWU: Y3 (temp. zad.)",
         reg_addr=296,
         native_min_value=35.0,
         native_max_value=55.0,
@@ -187,7 +187,7 @@ NUMBERS: tuple[SunexNumberDescription, ...] = (
     ),
     SunexNumberDescription(
         key="cwu_curve_p30",
-        name="Krzywa CWU: +30°C",
+        name="Krzywa CWU: Y4 (temp. zad.)",
         reg_addr=338,
         native_min_value=35.0,
         native_max_value=55.0,
@@ -308,7 +308,7 @@ NUMBERS: tuple[SunexNumberDescription, ...] = (
     ),
     SunexNumberDescription(
         key="cool_curve_y1",
-        name="Krzywa chłodzenia: Y1",
+        name="Krzywa chłodzenia: Y1 (temp. zad.)",
         reg_addr=336,
         native_min_value=7.0,
         native_max_value=30.0,
@@ -322,7 +322,7 @@ NUMBERS: tuple[SunexNumberDescription, ...] = (
     ),
     SunexNumberDescription(
         key="cool_curve_y2",
-        name="Krzywa chłodzenia: Y2",
+        name="Krzywa chłodzenia: Y2 (temp. zad.)",
         reg_addr=288,
         native_min_value=7.0,
         native_max_value=30.0,
@@ -336,7 +336,7 @@ NUMBERS: tuple[SunexNumberDescription, ...] = (
     ),
     SunexNumberDescription(
         key="cool_curve_y3",
-        name="Krzywa chłodzenia: Y3",
+        name="Krzywa chłodzenia: Y3 (temp. zad.)",
         reg_addr=289,
         native_min_value=7.0,
         native_max_value=30.0,
@@ -350,7 +350,7 @@ NUMBERS: tuple[SunexNumberDescription, ...] = (
     ),
     SunexNumberDescription(
         key="cool_curve_y4",
-        name="Krzywa chłodzenia: Y4",
+        name="Krzywa chłodzenia: Y4 (temp. zad.)",
         reg_addr=290,
         native_min_value=7.0,
         native_max_value=30.0,

@@ -138,14 +138,14 @@ cards:
   - type: entities
     title: Nastawy (Konfiguracja)
     entities:
-      - entity: number.sunex_nexus_split_evi_14_krzywa_co_15_c
-        name: "Krzywa CO: -15°C"
-      - entity: number.sunex_nexus_split_evi_14_krzywa_co_5_c
-        name: "Krzywa CO: -5°C"
-      - entity: number.sunex_nexus_split_evi_14_krzywa_co_7_c
-        name: "Krzywa CO: +7°C"
-      - entity: number.sunex_nexus_split_evi_14_krzywa_co_18_c
-        name: "Krzywa CO: +18°C"
+      - entity: number.sunex_nexus_split_evi_14_krzywa_co_y1_temp_zad
+        name: "Krzywa CO: Y1 (temp. zad.)"
+      - entity: number.sunex_nexus_split_evi_14_krzywa_co_y2_temp_zad
+        name: "Krzywa CO: Y2 (temp. zad.)"
+      - entity: number.sunex_nexus_split_evi_14_krzywa_co_y3_temp_zad
+        name: "Krzywa CO: Y3 (temp. zad.)"
+      - entity: number.sunex_nexus_split_evi_14_krzywa_co_y4_temp_zad
+        name: "Krzywa CO: Y4 (temp. zad.)"
       - entity: number.sunex_nexus_split_evi_14_krzywa_co_x1_temp_zewn
         name: "Krzywa CO: X1 (temp. zewn.)"
       - entity: number.sunex_nexus_split_evi_14_krzywa_co_x2_temp_zewn
@@ -155,14 +155,14 @@ cards:
       - entity: number.sunex_nexus_split_evi_14_krzywa_co_x4_temp_zewn
         name: "Krzywa CO: X4 (temp. zewn.)"
       - type: divider
-      - entity: number.sunex_nexus_split_evi_14_krzywa_cwu_0_c
-        name: "Krzywa CWU: 0°C"
-      - entity: number.sunex_nexus_split_evi_14_krzywa_cwu_10_c
-        name: "Krzywa CWU: +10°C"
-      - entity: number.sunex_nexus_split_evi_14_krzywa_cwu_20_c
-        name: "Krzywa CWU: +20°C"
-      - entity: number.sunex_nexus_split_evi_14_krzywa_cwu_30_c
-        name: "Krzywa CWU: +30°C"
+      - entity: number.sunex_nexus_split_evi_14_krzywa_cwu_y1_temp_zad
+        name: "Krzywa CWU: Y1 (temp. zad.)"
+      - entity: number.sunex_nexus_split_evi_14_krzywa_cwu_y2_temp_zad
+        name: "Krzywa CWU: Y2 (temp. zad.)"
+      - entity: number.sunex_nexus_split_evi_14_krzywa_cwu_y3_temp_zad
+        name: "Krzywa CWU: Y3 (temp. zad.)"
+      - entity: number.sunex_nexus_split_evi_14_krzywa_cwu_y4_temp_zad
+        name: "Krzywa CWU: Y4 (temp. zad.)"
       - entity: number.sunex_nexus_split_evi_14_krzywa_cwu_x1_temp_zewn
         name: "Krzywa CWU: X1 (temp. zewn.)"
       - entity: number.sunex_nexus_split_evi_14_krzywa_cwu_x2_temp_zewn
@@ -181,14 +181,14 @@ cards:
       #   name: "Krzywa chłodzenia: X3 (temp. zewn.)"
       # - entity: number.sunex_nexus_split_evi_14_krzywa_chlodzenia_x4_temp_zewn
       #   name: "Krzywa chłodzenia: X4 (temp. zewn.)"
-      # - entity: number.sunex_nexus_split_evi_14_krzywa_chlodzenia_y1
-      #   name: "Krzywa chłodzenia: Y1"
-      # - entity: number.sunex_nexus_split_evi_14_krzywa_chlodzenia_y2
-      #   name: "Krzywa chłodzenia: Y2"
-      # - entity: number.sunex_nexus_split_evi_14_krzywa_chlodzenia_y3
-      #   name: "Krzywa chłodzenia: Y3"
-      # - entity: number.sunex_nexus_split_evi_14_krzywa_chlodzenia_y4
-      #   name: "Krzywa chłodzenia: Y4"
+      # - entity: number.sunex_nexus_split_evi_14_krzywa_chlodzenia_y1_temp_zad
+      #   name: "Krzywa chłodzenia: Y1 (temp. zad.)"
+      # - entity: number.sunex_nexus_split_evi_14_krzywa_chlodzenia_y2_temp_zad
+      #   name: "Krzywa chłodzenia: Y2 (temp. zad.)"
+      # - entity: number.sunex_nexus_split_evi_14_krzywa_chlodzenia_y3_temp_zad
+      #   name: "Krzywa chłodzenia: Y3 (temp. zad.)"
+      # - entity: number.sunex_nexus_split_evi_14_krzywa_chlodzenia_y4_temp_zad
+      #   name: "Krzywa chłodzenia: Y4 (temp. zad.)"
       # - type: divider
       # - entity: number.sunex_nexus_split_evi_14_limit_maks_co
       #   name: Limit maks. CO
